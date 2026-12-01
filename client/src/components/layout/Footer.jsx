@@ -1,34 +1,53 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Instagram,
-  Facebook,
-  Linkedin,
-  Twitter,
-  Youtube,
-  ArrowRight,
-  Phone,
-  Mail,
-  MapPin,
-  Sparkles
-} from 'lucide-react';
 import { CONTACT_INFO } from '../../data/contact';
 import BrandLogo from '../common/BrandLogo';
 import EditorialHeritageStamp from '../common/EditorialHeritageStamp';
 import { RoyalOrnamentDivider, IndianJaaliBorder, RoyalBackgroundCurves } from '../common/RoyalOrnamentDivider';
 import IndianArtBackground from '../common/IndianArtBackground';
 
+/* ------------------------------------------------------------------ */
+/* DATA                                                                */
+/* ------------------------------------------------------------------ */
+
+// TODO: replace the placeholder handles with your real profile URLs
 const socialLinks = [
-  { name: 'Instagram', icon: Instagram, href: 'https://instagram.com' },
-  { name: 'Facebook', icon: Facebook, href: 'https://facebook.com' },
-  { name: 'LinkedIn', icon: Linkedin, href: 'https://linkedin.com' },
-  { name: 'Twitter / X', icon: Twitter, href: 'https://twitter.com' },
-  { name: 'YouTube', icon: Youtube, href: 'https://youtube.com' },
+  { name: 'Instagram', href: 'https://instagram.com', img: '/images/icon_3d_instagram.jpg' },
+  {
+    name: 'WhatsApp',
+    href: `https://wa.me/${(CONTACT_INFO.phoneRaw || '919899108543').replace(/[^0-9]/g, '')}`,
+    img: '/images/icon_3d_whatsapp.jpg',
+  },
+  { name: 'YouTube', href: 'https://youtube.com', img: '/images/icon_3d_youtube.jpg' },
+  { name: 'Facebook', href: 'https://facebook.com', img: '/images/icon_3d_facebook.jpg' },
 ];
+
+const navLinks = [
+  { label: 'Discover Stays', to: '/' },
+  { label: 'Our Destinations', to: '/destinations' },
+  { label: 'Royal Heritage', to: '/about' },
+  { label: 'Offers & Packages', to: '/offers' },
+  { label: 'Celebrations & Weddings', to: '/celebrations' },
+  { label: 'Visual Gallery', to: '/gallery' },
+  { label: 'Concierge Desk', to: '/contact' },
+];
+
+const CASHFREE_PAY_URL = 'https://payments.cashfree.com/forms/countryholidays';
+const CASHFREE_LOGO = 'https://cashfreelogo.cashfree.com/assets_images/cfbrand/cf_logo.svg';
+
+const socialIconClass =
+  'w-10 h-10 sm:w-11 sm:h-11 rounded-xl p-0.5 border border-[#B38738]/40 hover:border-[#E8C97E] bg-gradient-to-br from-[#E8C97E]/30 to-transparent hover:shadow-[0_4px_16px_rgba(179,135,56,0.35)] transition-all duration-300 hover:scale-110 hover:-translate-y-1 block overflow-hidden cursor-pointer';
+
+const columnHeadingClass =
+  'flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C5A880]';
+
+/* ------------------------------------------------------------------ */
+/* COMPONENT                                                           */
+/* ------------------------------------------------------------------ */
 
 export default function Footer() {
   return (
-    <footer className="relative bg-[#FAF6F0] dark:bg-[#14110E] text-[#2A1F17] dark:text-[#F3EEE0] border-t border-[#8F6B2E]/30 dark:border-[#8F6B2E]/30 pt-20 pb-10 px-6 sm:px-12 lg:px-16 overflow-hidden select-none transition-colors duration-300 font-glacial">
+    <footer className="relative bg-[#FAF6F0] dark:bg-[#14110E] text-[#2A1F17] dark:text-[#F3EEE0] border-t border-[#8F6B2E]/30 pt-20 pb-10 px-6 sm:px-12 lg:px-16 overflow-hidden transition-colors duration-300 font-glacial">
       <style>{`
         @import url('https://fonts.cdnfonts.com/css/glacial-indifference');
         .font-glacial {
@@ -56,11 +75,11 @@ export default function Footer() {
       {/* ============================================================ */}
       <div className="max-w-7xl mx-auto space-y-16 relative z-10">
 
-        {/* 4-Column Editorial Header Grid */}
+        {/* Editorial Header Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
-          
-          {/* Column 1: Brand Logo, Heritage Stamp & Social Media Icons (4 Cols) */}
-          <div className="lg:col-span-4 space-y-6">
+
+          {/* Column 1: Brand Logo, Description & Social Icons (3 cols) */}
+          <div className="lg:col-span-3 space-y-6">
             <Link to="/" className="inline-block hover:opacity-90 transition-opacity">
               <BrandLogo size="lg" animated={true} />
             </Link>
@@ -69,99 +88,61 @@ export default function Footer() {
               A high-altitude architectural sanctuary dedicated to the unhurried life. Set high along the mountain ridge where royal heritage and tranquility are preserved.
             </p>
 
-            {/* Interactive 3D Social Media Icons */}
             <div className="space-y-3 pt-2">
               <span className="text-[10px] font-cinzel font-bold uppercase tracking-widest text-[#B38738] dark:text-[#E8C97E] block">
                 ✦ FOLLOW OUR ROYAL CHANNELS
               </span>
               <div className="flex items-center gap-3">
-                
-                {/* Instagram 3D */}
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl p-0.5 border border-[#B38738]/40 hover:border-[#E8C97E] bg-gradient-to-br from-[#E8C97E]/30 to-transparent hover:shadow-[0_4px_16px_rgba(179,135,56,0.35)] transition-all duration-300 hover:scale-110 hover:-translate-y-1 block overflow-hidden cursor-pointer"
-                >
-                  <img
-                    src="/images/icon_3d_instagram.jpg"
-                    alt="Instagram 3D"
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                </a>
-
-                {/* WhatsApp 3D */}
-                <a
-                  href={`https://wa.me/${(CONTACT_INFO.phoneRaw || '919899108543').replace(/[^0-9]/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl p-0.5 border border-[#B38738]/40 hover:border-[#E8C97E] bg-gradient-to-br from-[#E8C97E]/30 to-transparent hover:shadow-[0_4px_16px_rgba(179,135,56,0.35)] transition-all duration-300 hover:scale-110 hover:-translate-y-1 block overflow-hidden cursor-pointer"
-                >
-                  <img
-                    src="/images/icon_3d_whatsapp.jpg"
-                    alt="WhatsApp 3D"
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                </a>
-
-                {/* YouTube 3D */}
-                <a
-                  href="https://youtube.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl p-0.5 border border-[#B38738]/40 hover:border-[#E8C97E] bg-gradient-to-br from-[#E8C97E]/30 to-transparent hover:shadow-[0_4px_16px_rgba(179,135,56,0.35)] transition-all duration-300 hover:scale-110 hover:-translate-y-1 block overflow-hidden cursor-pointer"
-                >
-                  <img
-                    src="/images/icon_3d_youtube.jpg"
-                    alt="YouTube 3D"
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                </a>
-
-                {/* Facebook 3D */}
-                <a
-                  href="https://facebook.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl p-0.5 border border-[#B38738]/40 hover:border-[#E8C97E] bg-gradient-to-br from-[#E8C97E]/30 to-transparent hover:shadow-[0_4px_16px_rgba(179,135,56,0.35)] transition-all duration-300 hover:scale-110 hover:-translate-y-1 block overflow-hidden cursor-pointer"
-                >
-                  <img
-                    src="/images/icon_3d_facebook.jpg"
-                    alt="Facebook 3D"
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                </a>
-
+                {socialLinks.map(({ name, href, img }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    className={socialIconClass}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover rounded-lg" />
+                  </a>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Column 2: CONTACT INFORMATION (3 Cols) */}
+          {/* Column 2: Contact Information (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <div className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C5A880]">
+            <div className={columnHeadingClass}>
               <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
               <span>DIRECT ROYAL CONCIERGE</span>
             </div>
 
             <div className="space-y-3 text-xs sm:text-sm dark:text-[#EAE5D9] text-[#2D2823] font-light leading-relaxed">
               <div>
-                <span className="text-[10px] font-mono dark:text-[#C5A880]/80 text-[#8C7355] uppercase tracking-widest block">Telephone / Concierge</span>
-                <a href={`tel:${CONTACT_INFO.phoneRaw}`} className="hover:text-[#C5A880] transition-colors font-medium dark:text-white text-[#0E0E0E]">
+                <span className="text-[10px] font-mono dark:text-[#C5A880]/80 text-[#8C7355] uppercase tracking-widest block">
+                  Telephone / Concierge
+                </span>
+                <a
+                  href={`tel:${CONTACT_INFO.phoneRaw}`}
+                  className="hover:text-[#C5A880] transition-colors font-medium dark:text-white text-[#0E0E0E]"
+                >
                   {CONTACT_INFO.phone}
                 </a>
               </div>
               <div>
-                <span className="text-[10px] font-mono dark:text-[#C5A880]/80 text-[#8C7355] uppercase tracking-widest block">Official Email</span>
-                <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-[#C5A880] transition-colors font-medium dark:text-white text-[#0E0E0E]">
+                <span className="text-[10px] font-mono dark:text-[#C5A880]/80 text-[#8C7355] uppercase tracking-widest block">
+                  Official Email
+                </span>
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="hover:text-[#C5A880] transition-colors font-medium dark:text-white text-[#0E0E0E]"
+                >
                   {CONTACT_INFO.email}
                 </a>
               </div>
               <div>
-                <span className="text-[10px] font-mono dark:text-[#C5A880]/80 text-[#8C7355] uppercase tracking-widest block">Registered & Operational Office</span>
+                <span className="text-[10px] font-mono dark:text-[#C5A880]/80 text-[#8C7355] uppercase tracking-widest block">
+                  Registered & Operational Office
+                </span>
                 <p className="font-medium text-[11px] dark:text-[#E8C97E] text-[#8F6B2E]">
                   {CONTACT_INFO.legalEntityName}
                 </p>
@@ -172,69 +153,85 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 3: QUICK NAVIGATION (2 Cols) */}
+          {/* Column 3: Quick Navigation (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C5A880]">
+            <div className={columnHeadingClass}>
               <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
               <span>NAVIGATION</span>
             </div>
 
             <ul className="space-y-2.5 text-xs sm:text-sm dark:text-[#EAE5D9] text-[#2D2823] font-light">
-              <li>
-                <Link to="/" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Discover Stays
-                </Link>
-              </li>
-              <li>
-                <Link to="/destinations" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Our Destinations
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Royal Heritage
-                </Link>
-              </li>
-              <li>
-                <Link to="/offers" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Offers & Packages
-                </Link>
-              </li>
-              <li>
-                <Link to="/celebrations" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Celebrations & Weddings
-                </Link>
-              </li>
-              <li>
-                <Link to="/gallery" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Visual Gallery
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200">
-                  ✦ Concierge Desk
-                </Link>
-              </li>
+              {navLinks.map(({ label, to }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className="hover:text-[#C5A880] transition-colors inline-block hover:translate-x-1 duration-200"
+                  >
+                    ✦ {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 4: Animated Heritage Seal & Assurance (3 Cols) */}
-          <div className="lg:col-span-3 space-y-4 flex flex-col items-start lg:items-end">
-            <div className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C5A880]">
+          {/* Column 4: Payment Gateway (2 cols) */}
+          <div className="lg:col-span-2 space-y-4">
+            <div className={columnHeadingClass}>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
+              <span>PAYMENT GATEWAY</span>
+
+            </div>
+
+            {/* Cashfree "Pay Now" button */}
+            <a
+              href={CASHFREE_PAY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Pay now via Cashfree"
+              className="inline-block hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] rounded-[10px]"
+            >
+              <div className="flex items-center bg-black border border-black rounded-[10px] px-2.5 py-1.5 w-fit cursor-pointer">
+                <img src={CASHFREE_LOGO} alt="Cashfree" className="w-[26px] h-[26px] shrink-0" />
+                <div className="flex flex-col items-start justify-center ml-2 mr-1">
+                  <span className="font-sans text-white text-xs font-semibold leading-tight mb-0.5">
+                    Pay Now
+                  </span>
+                  <span className="font-sans text-white/90 text-[8.5px] leading-none whitespace-nowrap">
+                    Powered By Cashfree
+                    <img
+                      src={CASHFREE_LOGO}
+                      alt=""
+                      className="w-[11px] h-[11px] inline-block align-middle ml-[3px]"
+                    />
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            <p className="text-[10px] dark:text-[#EAE5D9]/60 text-[#2D2823]/60 leading-snug">
+              🔒 100% Secure Payment
+            </p>
+          </div>
+
+          {/* Column 5: Heritage Seal (2 cols) */}
+          <div className="lg:col-span-2 space-y-4 flex flex-col items-start lg:items-end">
+            <div className={columnHeadingClass}>
               <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
               <span>ESTATE AUTHENTICITY</span>
             </div>
 
             <div className="pt-2">
-              <EditorialHeritageStamp size={115} centerText="CHHR" text="CHHR HOTELS & RESORTS • PRIVATE ESTATE • " />
+              <EditorialHeritageStamp
+                size={115}
+                centerText="CHHR"
+                text="CHHR HOTELS & RESORTS • PRIVATE ESTATE • "
+              />
             </div>
           </div>
-
         </div>
 
-        {/* Monumental Editorial Brand Signoff with Ornamental Flourish */}
+        {/* Brand Signoff */}
         <div className="relative pt-12 border-t dark:border-[#C5A880]/25 border-[#C5A880]/30 w-full overflow-hidden flex flex-col items-center justify-center text-center select-none space-y-4">
-          
           <div className="inline-flex items-center gap-2 text-[10.5px] sm:text-xs font-mono font-bold uppercase tracking-[0.24em] text-[#C5A880] relative z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880] animate-pulse" />
             <span>THANKS FOR VISITING</span>
@@ -248,7 +245,7 @@ export default function Footer() {
           </h2>
         </div>
 
-        {/* Bottom Copyright & Legal Notice Line */}
+        {/* Copyright & Legal Line */}
         <div className="pt-6 border-t dark:border-[#C5A880]/20 border-[#C5A880]/25 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono dark:text-[#EAE5D9]/60 text-[#2D2823]/60 tracking-wider">
           <div>
             {CONTACT_INFO.legalEntityName} © {new Date().getFullYear()} • All Rights Reserved.
@@ -268,4 +265,3 @@ export default function Footer() {
     </footer>
   );
 }
-
