@@ -10,8 +10,20 @@ const protect = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
+      if (!process.env.JWT_SECRET) {
+        return res.status(500).json({
+          success: false,
+          message: 'Server configuration error: JWT_SECRET is not defined.',
+        });
+      }
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       req.user = await User.findById(decoded.id).select('-password');
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          message: 'Not authorized, user account no longer exists',
+        });
+      }
       return next();
     } catch (error) {
       return res.status(401).json({

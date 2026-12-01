@@ -1,7 +1,11 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 
 const generateToken = (id) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('Server configuration error: JWT_SECRET is not defined.');
+  }
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
@@ -18,6 +22,13 @@ const loginAdmin = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Please provide both email and password',
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database is not connected. Please verify MONGODB_URI and network access.',
       });
     }
 

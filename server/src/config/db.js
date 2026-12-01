@@ -10,6 +10,11 @@ try {
 
 const connectDB = async () => {
   try {
+    if (!process.env.MONGODB_URI) {
+      console.error('\x1b[31m✖ MongoDB Connection Error: MONGODB_URI is not defined in environment variables.\x1b[0m');
+      return null;
+    }
+
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
       serverSelectionTimeoutMS: 8000,
     });

@@ -75,7 +75,10 @@ export function AuthProvider({ children }) {
       }
 
       if (!res.ok && data && data.message) {
-        throw new Error(data.message);
+        if (res.status < 500) {
+          throw new Error(data.message);
+        }
+        console.warn('[Auth] Backend returned server error, checking fallback:', data.message);
       }
     } catch (err) {
       // If error was explicitly thrown by backend validation, propagate it
