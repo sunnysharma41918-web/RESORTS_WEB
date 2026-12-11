@@ -152,6 +152,7 @@ export default function Contact() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const formRef = useRef(null);
@@ -182,6 +183,7 @@ export default function Contact() {
       return;
     }
     setIsSubmitting(true);
+    setSubmissionError('');
     try {
       const payload = {
         guestName: formData.name.trim(),
@@ -201,8 +203,7 @@ export default function Contact() {
       setSubmitted(true);
     } catch (err) {
       console.error('Failed to submit inquiry:', err);
-      // Ensure smooth UX even if offline
-      setSubmitted(true);
+      setSubmissionError('We could not send your inquiry. Please try again or contact our concierge directly.');
     } finally {
       setIsSubmitting(false);
     }
@@ -414,6 +415,11 @@ export default function Contact() {
                       </div>
                     ) : (
                       <form ref={formRef} onSubmit={handleSubmit}>
+                        {submissionError && (
+                          <p role="alert" className="mb-4 text-sm text-red-700">
+                            {submissionError}
+                          </p>
+                        )}
                         <div className="flex items-baseline justify-between gap-4 mb-6">
                           <div>
                             <p className="text-2xl text-[#d97736] leading-none" style={script}>

@@ -36,6 +36,7 @@ export default function CustomerCareSection() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -47,6 +48,7 @@ export default function CustomerCareSection() {
     e.preventDefault();
     if (!formData.fullName || !formData.phone) return;
     setLoading(true);
+    setSubmissionError('');
 
     try {
       const payload = {
@@ -71,8 +73,9 @@ export default function CustomerCareSection() {
         window.open(getWhatsAppBookingUrl(supportMsg), '_blank');
       }, 700);
     } catch {
+      setSubmissionError('We could not send your inquiry. Please try again or contact our concierge directly.');
+    } finally {
       setLoading(false);
-      setSubmitted(true);
     }
   };
 
@@ -379,6 +382,11 @@ export default function CustomerCareSection() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
+                    {submissionError && (
+                      <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+                        {submissionError}
+                      </p>
+                    )}
                     
                     {/* Card Header matching image */}
                     <div className="space-y-2">

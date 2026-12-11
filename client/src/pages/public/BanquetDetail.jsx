@@ -54,6 +54,7 @@ export default function BanquetDetail() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedInquiry, setSubmittedInquiry] = useState(null);
+  const [submissionError, setSubmissionError] = useState('');
 
   useEffect(() => {
     if (spec) {
@@ -86,6 +87,7 @@ export default function BanquetDetail() {
     e.preventDefault();
     if (!formData.guestName || !formData.phone) return;
     setIsSubmitting(true);
+    setSubmissionError('');
     try {
       const payload = {
         guestName: formData.guestName,
@@ -101,7 +103,7 @@ export default function BanquetDetail() {
       setSubmittedInquiry({ ...result, ...payload });
     } catch (err) {
       console.error('Failed to submit banquet inquiry', err);
-      setSubmittedInquiry({ guestName: formData.guestName });
+      setSubmissionError('We could not send your inquiry. Please try again or contact our concierge directly.');
     } finally {
       setIsSubmitting(false);
     }
@@ -483,6 +485,11 @@ export default function BanquetDetail() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmitInquiry} className="space-y-6">
+                  {submissionError && (
+                    <p role="alert" className="text-sm text-red-700">
+                      {submissionError}
+                    </p>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
                     <div>
                       <label className={labelClass} htmlFor="guestName">Full name *</label>

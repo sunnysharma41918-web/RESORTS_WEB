@@ -1,7 +1,13 @@
 import axios from 'axios';
 
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://resorts-web.onrender.com/api'
+    : 'http://localhost:5000/api');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: API_BASE_URL,
   timeout: 12000,
   headers: {
     'Content-Type': 'application/json',

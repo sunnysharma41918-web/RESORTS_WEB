@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { API_BASE_URL } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -49,7 +50,7 @@ export function AuthProvider({ children }) {
 
     try {
       // 1. Attempt live backend authentication
-      const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
+      const apiBase = API_BASE_URL.replace(/\/+$/, '');
       const loginUrl = `${apiBase}/auth/login`;
 
       const res = await fetch(loginUrl, {

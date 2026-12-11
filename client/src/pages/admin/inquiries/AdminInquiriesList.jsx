@@ -11,11 +11,18 @@ export default function AdminInquiriesList() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedInquiry, setSelectedInquiry] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const { addToast } = useToast();
 
   const loadInquiries = async () => {
-    const data = await inquiryService.getInquiries();
-    setInquiries(data);
+    try {
+      const data = await inquiryService.getInquiries();
+      setInquiries(data);
+      setLoadError('');
+    } catch (error) {
+      console.error('Failed to load inquiries:', error);
+      setLoadError('Unable to load guest inquiries. Please check the server connection and try again.');
+    }
   };
 
   useEffect(() => {
@@ -23,23 +30,33 @@ export default function AdminInquiriesList() {
   }, []);
 
   const handleStatusChange = async (id, newStatus) => {
-    await inquiryService.updateInquiryStatus(id, newStatus);
-    addToast(`Inquiry status updated to ${newStatus}.`);
-    loadInquiries();
-    if (selectedInquiry && selectedInquiry.id === id) {
-      setSelectedInquiry((prev) => ({ ...prev, status: newStatus }));
+    try {
+      await inquiryService.updateInquiryStatus(id, newStatus);
+      addToast(`Inquiry status updated to ${newStatus}.`);
+      loadInquiries();
+      if (selectedInquiry && selectedInquiry.id === id) {
+        setSelectedInquiry((prev) => ({ ...prev, status: newStatus }));
+      }
+    } catch (error) {
+      console.error('Failed to update inquiry status:', error);
+      addToast('Unable to update inquiry status. Please try again.');
     }
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    await inquiryService.deleteInquiry(deleteTarget.id);
-    addToast('Inquiry removed.');
-    setDeleteTarget(null);
-    if (selectedInquiry && selectedInquiry.id === deleteTarget.id) {
-      setSelectedInquiry(null);
+    try {
+      await inquiryService.deleteInquiry(deleteTarget.id);
+      addToast('Inquiry removed.');
+      setDeleteTarget(null);
+      if (selectedInquiry && selectedInquiry.id === deleteTarget.id) {
+        setSelectedInquiry(null);
+      }
+      loadInquiries();
+    } catch (error) {
+      console.error('Failed to delete inquiry:', error);
+      addToast('Unable to delete inquiry. Please try again.');
     }
-    loadInquiries();
   };
 
   const filteredInquiries = useMemo(() => {
@@ -214,6 +231,11 @@ export default function AdminInquiriesList() {
       </div>
 
       {/* 4. Table */}
+      {loadError && (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {loadError}
+        </p>
+      )}
       <AdminTable
         columns={columns}
         data={filteredInquiries}

@@ -108,11 +108,10 @@ npm run preview
 
 ---
 
-## 4. How Backend APIs Will Be Connected Later
+## 4. Backend API Configuration
 
 All UI components consume data exclusively through the service layer located in `src/services/` (e.g. `resortService.js`, `hotelService.js`, `roomService.js`, etc.) using Axios instance `src/services/api.js`.
 
-When the Node.js/Express + MongoDB backend is launched:
-1. Update `VITE_API_URL` in `.env` (e.g. `VITE_API_URL=https://api.yourdomain.com/api`).
-2. The service methods (`getAllResorts`, `getResortBySlug`, etc.) will automatically hit live endpoints.
-3. No UI components need restructuring or modifications.
+`VITE_API_URL` overrides the API base URL. Without it, development uses `http://localhost:5000/api` and production uses the project API on Render. Set `VITE_API_URL` when deploying to a different backend.
+
+Inquiry submissions require a successful API response; failed requests are shown to the guest rather than being saved only in browser storage.
