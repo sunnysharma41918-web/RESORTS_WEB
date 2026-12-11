@@ -1,29 +1,20 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  Compass,
   MapPin,
   ChevronLeft,
   ChevronRight,
   Star,
+  ArrowUpRight,
+  X,
+  Navigation,
+  MessageCircle,
   Mountain,
   Thermometer,
-  ArrowRight,
-  X,
-  Sparkles,
-  Navigation,
-  CornerDownRight,
-  Map,
-  MessageCircle,
 } from 'lucide-react';
-import ScrollReveal from '../../../components/common/ScrollReveal';
-import EditorialBackgroundElements from '../../../components/common/EditorialBackgroundElements';
-import { RoyalOrnamentDivider, IndianJaaliBorder, RoyalBackgroundCurves } from '../../../components/common/RoyalOrnamentDivider';
-import IndianArtBackground from '../../../components/common/IndianArtBackground';
 import { getWhatsAppBookingUrl } from '../../../data/contact';
 
-// 1. NORTH INDIA GRAND CIRCUIT (15 Destinations)
 export const NORTH_INDIA_ROUTE = [
   {
     id: 1,
@@ -511,402 +502,452 @@ export const SOUTH_INDIA_ROUTE = [
   },
 ];
 
+
+
+// Removed imports (no longer used by this design):
+// ScrollReveal, EditorialBackgroundElements, RoyalOrnamentDivider,
+// IndianJaaliBorder, RoyalBackgroundCurves, IndianArtBackground
+
+/* Design tokens (Havanza palette) */
+const CREAM = '#FBF1E1';
+const ESPRESSO = '#43322D';
+const ORANGE = '#E8651A';
+const CARD_COLORS = ['#A8E86B', '#FF9F5A', '#FFD966', '#6CCBF5'];
+
+const FONT_DISPLAY = "'Playfair Display', Georgia, serif";
+const FONT_SCRIPT = "'Yellowtail', cursive";
+const FONT_BODY = "'DM Sans', system-ui, sans-serif";
+
+const NORTH_FILTERS = [
+  { key: 'all', label: 'All north' },
+  { key: 'Himalayas', label: 'Himalayas & valleys' },
+  { key: 'Heritage', label: 'Royal heritage' },
+  { key: 'Spiritual', label: 'Spiritual ghats' },
+];
+
+const SOUTH_FILTERS = [
+  { key: 'all', label: 'All south' },
+  { key: 'Hills', label: 'Western Ghats & hills' },
+  { key: 'Backwaters', label: 'Backwaters' },
+  { key: 'Coastal', label: 'Beaches' },
+  { key: 'Heritage', label: 'Temples & palaces' },
+];
+
+function CircleButton({ onClick, label, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="w-9 h-9 rounded-full border flex items-center justify-center transition-colors hover:text-[#FBF1E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{ borderColor: ESPRESSO, color: ESPRESSO, outlineColor: ORANGE }}
+      onMouseEnter={(e) => (e.currentTarget.style.background = ESPRESSO)}
+      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function DestinationSection() {
-  const [selectedCircuit, setSelectedCircuit] = useState('north'); // 'north' | 'south'
+  const [selectedCircuit, setSelectedCircuit] = useState('north');
   const [activeFilter, setActiveFilter] = useState('all');
   const [activeModalPlace, setActiveModalPlace] = useState(null);
   const carouselRef = useRef(null);
 
-  // Active dataset based on selected circuit
-  const currentCircuitList = selectedCircuit === 'north' ? NORTH_INDIA_ROUTE : SOUTH_INDIA_ROUTE;
+  const currentCircuitList =
+    selectedCircuit === 'north' ? NORTH_INDIA_ROUTE : SOUTH_INDIA_ROUTE;
+
+  const filters = selectedCircuit === 'north' ? NORTH_FILTERS : SOUTH_FILTERS;
 
   const filteredPlaces = currentCircuitList.filter((place) => {
     if (activeFilter === 'all') return true;
     return place.region.toLowerCase() === activeFilter.toLowerCase();
   });
 
-  const scrollLeft = () => {
-    if (carouselRef.current) {
-      carouselRef.current.scrollBy({ left: -320, behavior: 'smooth' });
-    }
-  };
-
-  const scrollRight = () => {
-    if (carouselRef.current) {
-      carouselRef.current.scrollBy({ left: 320, behavior: 'smooth' });
-    }
+  const scrollBy = (dir) => {
+    carouselRef.current?.scrollBy({ left: dir * 330, behavior: 'smooth' });
   };
 
   const handleCircuitChange = (circuit) => {
     setSelectedCircuit(circuit);
     setActiveFilter('all');
+    carouselRef.current?.scrollTo({ left: 0 });
   };
 
   return (
-    <section className="relative bg-[#FAF6ED] dark:bg-[#0D0A07] text-[#241A12] dark:text-[#F5EFE6] py-20 sm:py-28 px-4 sm:px-8 lg:px-14 overflow-hidden font-sans transition-colors duration-500 border-t border-[#B38738]/20 dark:border-[#B38738]/30">
-      
-      {/* Indian Palace Art & Arch Background */}
-      <IndianArtBackground variant="full" opacity="opacity-[0.045] dark:opacity-[0.065]" />
+    <section
+      className="relative px-4 sm:px-8 lg:px-14 py-16 sm:py-24 overflow-hidden"
+      style={{ background: CREAM, color: ESPRESSO, fontFamily: FONT_BODY }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,400;1,500&family=Yellowtail&display=swap');
+      `}</style>
 
-      <div className="max-w-7xl mx-auto relative z-10 space-y-8 sm:space-y-10">
+      <div className="max-w-7xl mx-auto">
+        {/* ------------------------------------------------------------- */}
+        {/* HEADER                                                         */}
+        {/* ------------------------------------------------------------- */}
+        <p
+          className="text-2xl sm:text-3xl -mb-1"
+          style={{ fontFamily: FONT_SCRIPT, color: ORANGE }}
+        >
+          Rich &amp; Cozy
+        </p>
 
-        {/* ========================================================================= */}
-        {/* SECTION HEADER WITH ROYAL DIVIDER & CIRCUIT SWITCHER                     */}
-        {/* ========================================================================= */}
-        <div className="text-center max-w-3xl mx-auto space-y-3 font-sans">
-          
-          <ScrollReveal direction="up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#B38738]/10 dark:bg-[#B38738]/20 border border-[#B38738]/30 text-[#B38738] dark:text-[#E8C97E] text-[11px] sm:text-xs font-cinzel font-bold uppercase tracking-[0.22em] mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B38738] dark:bg-[#E8C97E]" />
-              <span>✦ PAN-INDIA ROYAL SANCTUARIES ✦</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-marcellus font-bold text-[#241A12] dark:text-[#F5EFE6] tracking-[0.02em] uppercase leading-tight">
-              OUR DESTINATIONS
-            </h2>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={100}>
-            <RoyalOrnamentDivider color="#B38738" />
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={150}>
-            <p className="text-xs sm:text-sm md:text-[15px] text-[#635142] dark:text-[#BFB0A2] leading-relaxed font-sans font-light max-w-2xl mx-auto">
-              From majestic Himalayan summits and royal desert forts to tranquil southern backwaters, explore 30+ handpicked sanctuaries curated for an unforgettable royal holiday.
-            </p>
-          </ScrollReveal>
-
-          {/* Circuit Switcher & Explore All Page Link */}
-          <ScrollReveal direction="up" delay={200}>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-3 font-sans">
-              <div className="p-1 rounded-full bg-white/80 dark:bg-[#1A130D]/80 border border-[#B38738]/40 flex items-center gap-1 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => handleCircuitChange('north')}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-cinzel font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                    selectedCircuit === 'north'
-                      ? 'bg-gradient-to-r from-[#8F661E] via-[#B38738] to-[#805915] text-white font-bold shadow-md'
-                      : 'text-[#635142] dark:text-[#BFB0A2] hover:text-[#B38738] dark:hover:text-white'
-                  }`}
-                >
-                  🏔️ North Circuit (15)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCircuitChange('south')}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-cinzel font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                    selectedCircuit === 'south'
-                      ? 'bg-gradient-to-r from-[#8F661E] via-[#B38738] to-[#805915] text-white font-bold shadow-md'
-                      : 'text-[#635142] dark:text-[#BFB0A2] hover:text-[#B38738] dark:hover:text-white'
-                  }`}
-                >
-                  🌴 South Circuit (15)
-                </button>
-              </div>
-
-              <Link
-                to="/destinations"
-                className="px-5 py-2 rounded-full border border-[#B38738]/50 hover:border-[#B38738] text-[#B38738] dark:text-[#E8C97E] hover:bg-[#B38738]/10 text-xs font-cinzel font-bold uppercase tracking-wider transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <span>View Full 30+ Directory →</span>
-              </Link>
-
-              {/* Carousel Arrows */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={scrollLeft}
-                  className="w-9 h-9 rounded-full border border-[#B38738]/40 bg-white/80 dark:bg-[#1A130D]/80 flex items-center justify-center text-[#241A12] dark:text-[#F5EFE6] hover:bg-[#B38738] hover:text-white transition-colors shadow-sm cursor-pointer"
-                  aria-label="Scroll Left"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={scrollRight}
-                  className="w-9 h-9 rounded-full border border-[#B38738]/40 bg-white/80 dark:bg-[#1A130D]/80 flex items-center justify-center text-[#241A12] dark:text-[#F5EFE6] hover:bg-[#B38738] hover:text-white transition-colors shadow-sm cursor-pointer"
-                  aria-label="Scroll Right"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-            </div>
-          </ScrollReveal>
+        <div className="flex items-center gap-4 sm:gap-6">
+          <h2
+            className="italic text-4xl sm:text-5xl lg:text-6xl leading-tight shrink-0"
+            style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+          >
+            Our Top destinations
+          </h2>
+          <span
+            className="hidden sm:block flex-1 h-px"
+            style={{ background: `${ESPRESSO}55` }}
+          />
+          <div className="hidden sm:flex items-center gap-2 ml-auto sm:ml-0">
+            <CircleButton onClick={() => scrollBy(-1)} label="Scroll left">
+              <ChevronLeft className="w-4 h-4" />
+            </CircleButton>
+            <CircleButton onClick={() => scrollBy(1)} label="Scroll right">
+              <ChevronRight className="w-4 h-4" />
+            </CircleButton>
+          </div>
         </div>
 
+        <p className="mt-4 max-w-xl text-sm sm:text-[15px] leading-relaxed opacity-80">
+          Himalayan summits, desert palaces and quiet southern backwaters.
+          Thirty handpicked stays, ready to be booked.
+        </p>
 
-        {/* ========================================================================= */}
-        {/* DESTINATION CARDS CAROUSEL                                                */}
-        {/* ========================================================================= */}
-        <div className="space-y-6">
-          
-          {/* Category Filter Tabs depending on Circuit */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-            {(selectedCircuit === 'north'
-              ? [
-                  { key: 'all', label: 'All 15 North Sanctuaries' },
-                  { key: 'Himalayas', label: 'Himalayas & Valleys' },
-                  { key: 'Heritage', label: 'Royal Heritage' },
-                  { key: 'Spiritual', label: 'Spiritual Ghats' },
-                ]
-              : [
-                  { key: 'all', label: 'All 15 South Sanctuaries' },
-                  { key: 'Hills', label: 'Western Ghats & Hills' },
-                  { key: 'Backwaters', label: 'Backwaters & Canals' },
-                  { key: 'Coastal', label: 'Ocean Beaches' },
-                  { key: 'Heritage', label: 'Temples & Palaces' },
-                ]
-            ).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveFilter(tab.key)}
-                className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
-                  activeFilter.toLowerCase() === tab.key.toLowerCase()
-                    ? 'bg-[#F59E0B] text-black shadow-md'
-                    : 'dark:bg-white/5 bg-black/5 dark:text-white/70 text-black/70 hover:dark:text-white border dark:border-white/10 border-black/10'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Horizontal Cards Scroller */}
+        {/* Circuit switcher + directory link */}
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <div
-            ref={carouselRef}
-            className="flex items-stretch gap-5 sm:gap-6 overflow-x-auto pb-6 pt-2 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className="p-1 rounded-full border flex items-center gap-1"
+            style={{ borderColor: ESPRESSO }}
           >
-            {filteredPlaces.map((place) => {
+            {[
+              { key: 'north', label: 'North circuit' },
+              { key: 'south', label: 'South circuit' },
+            ].map((c) => {
+              const active = selectedCircuit === c.key;
               return (
-                <motion.div
-                  key={`${selectedCircuit}-${place.id}`}
-                  data-card-id={place.id}
-                  whileHover={{ y: -6 }}
-                  onClick={() => setActiveModalPlace(place)}
-                  className="w-[270px] sm:w-[290px] lg:w-[310px] shrink-0 rounded-2xl bg-white dark:bg-[#141923] border border-gray-200 dark:border-gray-800 shadow-md hover:shadow-2xl hover:border-gray-300 dark:hover:border-gray-700 cursor-pointer flex flex-col justify-between transition-all duration-300"
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => handleCircuitChange(c.key)}
+                  className="px-5 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer"
+                  style={{
+                    background: active ? ESPRESSO : 'transparent',
+                    color: active ? CREAM : ESPRESSO,
+                  }}
                 >
-                  {/* Destination Photo (Top Rounded) */}
-                  <div className="relative w-full aspect-[4/3] rounded-t-2xl overflow-hidden bg-gray-100 dark:bg-gray-800">
-                    <img
-                      src={place.image}
-                      alt={place.name}
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                      loading="lazy"
-                    />
-                    
-                    {/* Stop Number Badge */}
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-[#F59E0B] text-xs font-mono font-bold flex items-center gap-1 border border-[#F59E0B]/40 shadow-md">
-                      <span>Stop {place.id}</span>
-                    </div>
-
-                    {/* Climate Tag */}
-                    <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md text-white text-[10px] font-mono border border-white/20">
-                      {place.temp}
-                    </div>
-                  </div>
-
-                  {/* Card Content Body */}
-                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-                    
-                    <div className="space-y-2">
-                      {/* Title & Altitude */}
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-black uppercase text-[#0F172A] dark:text-white tracking-wide">
-                          {place.name}
-                        </h3>
-                        <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">
-                          {place.elevation}
-                        </span>
-                      </div>
-
-                      {/* Tagline */}
-                      <p className="text-xs font-semibold text-[#F59E0B] leading-tight">
-                        "{place.tagline}"
-                      </p>
-
-                      {/* Star Rating */}
-                      <div className="flex items-center gap-1 text-gray-900 dark:text-amber-400 pt-0.5">
-                        {Array.from({ length: place.stars }).map((_, sIdx) => (
-                          <Star
-                            key={sIdx}
-                            className="w-3.5 h-3.5 fill-current text-amber-400"
-                          />
-                        ))}
-                      </div>
-
-                      {/* State Location Subtitle */}
-                      <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-[#F59E0B]" />
-                        <span>{place.state}, India</span>
-                      </div>
-
-                      {/* NEARBY LOCATIONS HIGHLIGHT BOX */}
-                      <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 flex items-center gap-1 mb-1.5">
-                          <CornerDownRight className="w-3 h-3 text-[#F59E0B]" />
-                          Nearby Locations:
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {place.nearby.slice(0, 3).map((near, nIdx) => (
-                            <span
-                              key={nIdx}
-                              className="text-[10px] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
-                            >
-                              {near}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* "Inquiry" WhatsApp Action Button */}
-                    <div className="pt-2">
-                      <a
-                        href={getWhatsAppBookingUrl(`Hello Country Holidays Hotels & Resorts, I would like to make an inquiry about booking a stay in ${place.name} (${place.state}). Please share available packages and rates.`)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-full py-2.5 px-4 rounded-lg border border-[#F59E0B] text-[#F59E0B] hover:bg-[#F59E0B] hover:text-black dark:hover:text-black text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 group/btn"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Inquiry</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
-                      </a>
-                    </div>
-
-                  </div>
-                </motion.div>
+                  {c.label}
+                </button>
               );
             })}
           </div>
 
+          <Link
+            to="/destinations"
+            className="group inline-flex items-center gap-2 pl-5 pr-4 py-2.5 rounded-full text-sm font-medium transition-transform hover:-translate-y-0.5"
+            style={{ background: ESPRESSO, color: CREAM }}
+          >
+            View full directory
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+
+          {/* mobile arrows */}
+          <div className="flex sm:hidden items-center gap-2 ml-auto">
+            <CircleButton onClick={() => scrollBy(-1)} label="Scroll left">
+              <ChevronLeft className="w-4 h-4" />
+            </CircleButton>
+            <CircleButton onClick={() => scrollBy(1)} label="Scroll right">
+              <ChevronRight className="w-4 h-4" />
+            </CircleButton>
+          </div>
         </div>
 
-        {/* ========================================================================= */}
-        {/* DESTINATION SANCTUARY DETAILS & NEARBY MODAL                              */}
-        {/* ========================================================================= */}
-        <AnimatePresence>
-          {activeModalPlace && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md"
-              onClick={() => setActiveModalPlace(null)}
-            >
-              <motion.div
-                initial={{ scale: 0.92, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.92, y: 20 }}
-                className="relative w-full max-w-2xl bg-white dark:bg-[#121622] rounded-3xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
+        {/* ------------------------------------------------------------- */}
+        {/* FILTERS                                                        */}
+        {/* ------------------------------------------------------------- */}
+        <div className="mt-8 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {filters.map((tab) => {
+            const active = activeFilter.toLowerCase() === tab.key.toLowerCase();
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveFilter(tab.key)}
+                className="shrink-0 px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer"
+                style={{
+                  background: active ? ORANGE : 'transparent',
+                  color: active ? '#fff' : ESPRESSO,
+                  borderColor: active ? ORANGE : `${ESPRESSO}66`,
+                }}
               >
-                {/* Modal Image Banner */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ------------------------------------------------------------- */}
+        {/* CARDS                                                          */}
+        {/* ------------------------------------------------------------- */}
+        <div
+          ref={carouselRef}
+          className="mt-8 flex items-stretch gap-5 overflow-x-auto pb-4 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {filteredPlaces.map((place, i) => {
+            const bg = CARD_COLORS[i % CARD_COLORS.length];
+            return (
+              <motion.article
+                key={`${selectedCircuit}-${place.id}`}
+                whileHover={{ y: -6 }}
+                onClick={() => setActiveModalPlace(place)}
+                className="snap-start w-[280px] sm:w-[310px] shrink-0 rounded-sm p-3 flex flex-col cursor-pointer"
+                style={{ background: bg }}
+              >
+                {/* Photo */}
+                <div className="relative aspect-[4/3.4] overflow-hidden bg-black/10">
                   <img
-                    src={activeModalPlace.image}
-                    alt={activeModalPlace.name}
-                    className="w-full h-full object-cover"
+                    src={place.image}
+                    alt={place.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                  
-                  <button
-                    type="button"
-                    onClick={() => setActiveModalPlace(null)}
-                    className="absolute top-4 right-4 p-2 rounded-full bg-black/60 hover:bg-black text-white transition-colors cursor-pointer"
-                    aria-label="Close Modal"
+                </div>
+
+                {/* Tag row */}
+                <div className="mt-2 flex items-center justify-between text-xs font-medium">
+                  <span>{place.region}</span>
+                  <span>{place.state}</span>
+                </div>
+
+                {/* Title + elevation */}
+                <div className="mt-5 flex items-end justify-between gap-3">
+                  <h3
+                    className="italic text-2xl leading-[1.05] capitalize"
+                    style={{ fontFamily: FONT_DISPLAY }}
                   >
-                    <X className="w-5 h-5" />
-                  </button>
+                    {place.name.toLowerCase()}
+                  </h3>
+                  <span className="text-sm whitespace-nowrap">
+                    {place.temp}
+                    <span className="text-[10px] opacity-70"> Â· {place.elevation}</span>
+                  </span>
+                </div>
 
-                  <div className="absolute bottom-4 left-6 right-6 text-white">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#F59E0B] text-black text-[10px] font-mono font-black uppercase">
-                        Stop {activeModalPlace.id} of 15
+                <p
+                  className="mt-1 text-xl leading-none"
+                  style={{ fontFamily: FONT_SCRIPT, color: ESPRESSO }}
+                >
+                  {place.tagline}
+                </p>
+
+                {/* Stars */}
+                <div className="mt-3 flex items-center gap-0.5">
+                  {Array.from({ length: place.stars }).map((_, s) => (
+                    <Star key={s} className="w-3.5 h-3.5 fill-current" />
+                  ))}
+                </div>
+
+                {/* Nearby */}
+                <div className="mt-4 pt-3 border-t" style={{ borderColor: `${ESPRESSO}40` }}>
+                  <span className="text-xs font-medium flex items-center gap-1 mb-2">
+                    <MapPin className="w-3 h-3" />
+                    Nearby
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {place.nearby.slice(0, 3).map((near) => (
+                      <span
+                        key={near}
+                        className="text-[11px] px-2 py-0.5 rounded-full"
+                        style={{ background: 'rgba(255,255,255,0.55)' }}
+                      >
+                        {near}
                       </span>
-                      <span className="text-xs font-mono text-white/80">
-                        📍 {activeModalPlace.state}
-                      </span>
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-wide">
-                      {activeModalPlace.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#F59E0B] font-semibold">
-                      "{activeModalPlace.tagline}"
-                    </p>
+                    ))}
                   </div>
                 </div>
 
-                {/* Modal Body */}
-                <div className="p-6 sm:p-8 space-y-5 max-h-[55vh] overflow-y-auto">
-                  <div>
-                    <h4 className="text-xs font-mono uppercase tracking-widest text-[#F59E0B] font-bold mb-1">
-                      Sanctuary Overview
-                    </h4>
-                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-light">
-                      {activeModalPlace.description}
-                    </p>
-                  </div>
+                {/* Inquiry */}
+                <a
+                  href={getWhatsAppBookingUrl(
+                    `Hello Country Holidays Hotels & Resorts, I would like to make an inquiry about booking a stay in ${place.name} (${place.state}). Please share available packages and rates.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="group mt-5 inline-flex items-center justify-between gap-2 pl-5 pr-4 py-2.5 rounded-full text-sm font-medium transition-transform active:scale-95"
+                  style={{ background: ESPRESSO, color: CREAM }}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4" />
+                    Inquire on WhatsApp
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </motion.article>
+            );
+          })}
 
-                  {/* Highlights Grid */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-center">
-                      <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 block">Climate</span>
-                      <span className="text-sm font-bold text-[#F59E0B]">{activeModalPlace.temp}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-center">
-                      <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 block">Altitude</span>
-                      <span className="text-sm font-bold dark:text-white text-gray-900">{activeModalPlace.elevation}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-center">
-                      <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 block">Region</span>
-                      <span className="text-sm font-bold text-blue-500">{activeModalPlace.region}</span>
-                    </div>
-                  </div>
-
-                  {/* NEARBY EXCURSIONS & ATTRACTIONS LIST */}
-                  <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-800">
-                    <h4 className="text-xs font-mono uppercase tracking-widest text-[#F59E0B] font-bold flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" /> Nearby Connected Locations &amp; Day Trips:
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {activeModalPlace.nearby.map((near, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-2 p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-800 dark:text-gray-200"
-                        >
-                          <Navigation className="w-3 h-3 text-[#F59E0B] shrink-0" />
-                          <span>{near}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Booking / Enquiry Footer */}
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-                      Highlights: {activeModalPlace.highlights}
-                    </span>
-
-                    <a
-                      href={getWhatsAppBookingUrl(`Hello Country Holidays Hotels & Resorts, I would like to enquire about booking a stay in ${activeModalPlace.name} (${activeModalPlace.state}). Please share availability, luxury room options & tariff.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#22C55E] hover:bg-green-600 text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-lg shadow-green-500/20 cursor-pointer shrink-0"
-                    >
-                      <MessageCircle className="w-4 h-4 fill-white/20" />
-                      <span>Inquiry on WhatsApp</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
+          {filteredPlaces.length === 0 && (
+            <p className="py-10 text-sm opacity-70">
+              No stays in this category yet. Pick another filter above.
+            </p>
           )}
-        </AnimatePresence>
-
+        </div>
       </div>
+
+      {/* --------------------------------------------------------------- */}
+      {/* MODAL                                                            */}
+      {/* --------------------------------------------------------------- */}
+      <AnimatePresence>
+        {activeModalPlace && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm"
+            style={{ background: `${ESPRESSO}d9` }}
+            onClick={() => setActiveModalPlace(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.94, y: 24, rotate: -1 }}
+              animate={{ scale: 1, y: 0, rotate: 0 }}
+              exit={{ scale: 0.94, y: 24 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label={activeModalPlace.name}
+              className="relative w-full max-w-2xl overflow-hidden rounded-sm shadow-2xl"
+              style={{ background: CREAM, color: ESPRESSO, fontFamily: FONT_BODY }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Image */}
+              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                <img
+                  src={activeModalPlace.image}
+                  alt={activeModalPlace.name}
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(to top, ${ESPRESSO}e6 0%, ${ESPRESSO}33 45%, transparent 100%)`,
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setActiveModalPlace(null)}
+                  aria-label="Close"
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{ background: CREAM, color: ESPRESSO }}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+
+                <div className="absolute bottom-4 left-6 right-6" style={{ color: CREAM }}>
+                  <p className="text-sm opacity-90 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    {activeModalPlace.state}
+                  </p>
+                  <h3
+                    className="italic text-3xl sm:text-4xl capitalize"
+                    style={{ fontFamily: FONT_DISPLAY }}
+                  >
+                    {activeModalPlace.name.toLowerCase()}
+                  </h3>
+                  <p
+                    className="text-2xl leading-none"
+                    style={{ fontFamily: FONT_SCRIPT, color: '#FFD966' }}
+                  >
+                    {activeModalPlace.tagline}
+                  </p>
+                </div>
+              </div>
+
+              {/* Body */}
+              <div className="p-6 sm:p-8 space-y-6 max-h-[50vh] overflow-y-auto">
+                <p className="text-[15px] leading-relaxed opacity-85">
+                  {activeModalPlace.description}
+                </p>
+
+                {/* Facts in pastel tiles */}
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { label: 'Climate', value: activeModalPlace.temp, icon: Thermometer, bg: CARD_COLORS[0] },
+                    { label: 'Altitude', value: activeModalPlace.elevation, icon: Mountain, bg: CARD_COLORS[1] },
+                    { label: 'Region', value: activeModalPlace.region, icon: MapPin, bg: CARD_COLORS[2] },
+                  ].map(({ label, value, icon: Icon, bg }) => (
+                    <div
+                      key={label}
+                      className="p-3 rounded-sm text-center"
+                      style={{ background: bg }}
+                    >
+                      <Icon className="w-4 h-4 mx-auto mb-1" />
+                      <span className="block text-[11px] opacity-70">{label}</span>
+                      <span
+                        className="block italic text-lg leading-tight"
+                        style={{ fontFamily: FONT_DISPLAY }}
+                      >
+                        {value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Nearby */}
+                <div>
+                  <h4
+                    className="text-2xl mb-2"
+                    style={{ fontFamily: FONT_SCRIPT, color: ORANGE }}
+                  >
+                    Day trips nearby
+                  </h4>
+                  <ul>
+                    {activeModalPlace.nearby.map((near) => (
+                      <li
+                        key={near}
+                        className="flex items-center gap-3 py-2.5 border-t text-sm"
+                        style={{ borderColor: `${ESPRESSO}33` }}
+                      >
+                        <Navigation className="w-3.5 h-3.5 shrink-0" style={{ color: ORANGE }} />
+                        {near}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Footer */}
+                <div
+                  className="pt-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                  style={{ borderColor: `${ESPRESSO}33` }}
+                >
+                  <span className="text-xs opacity-70 max-w-xs">
+                    Highlights: {activeModalPlace.highlights}
+                  </span>
+                  <a
+                    href={getWhatsAppBookingUrl(
+                      `Hello Country Holidays Hotels & Resorts, I would like to enquire about booking a stay in ${activeModalPlace.name} (${activeModalPlace.state}). Please share availability, luxury room options & tariff.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group shrink-0 inline-flex items-center gap-2 pl-6 pr-5 py-3 rounded-full text-sm font-medium transition-transform hover:-translate-y-0.5"
+                    style={{ background: ESPRESSO, color: CREAM }}
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Inquire on WhatsApp
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

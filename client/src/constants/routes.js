@@ -15,6 +15,8 @@ export const ROUTES = {
   ABOUT: '/about',
   CONTACT: '/contact',
   CELEBRATIONS: '/celebrations',
+  BANQUET: '/banquet',
+  BANQUET_DETAIL: '/banquet/:slug',
   EVENTS: '/events',
   PRIVACY: '/privacy-policy',
   TERMS: '/terms',

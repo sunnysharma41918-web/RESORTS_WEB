@@ -1,10 +1,19 @@
 const Setting = require('../models/Setting');
+const { readDB, writeDB, isMongoReady } = require('../data/localStore');
 
 // @desc    Get site settings
 // @route   GET /api/v1/settings
 // @access  Public
 const getSettings = async (req, res, next) => {
   try {
+    if (!isMongoReady()) {
+      const db = readDB();
+      return res.status(200).json({
+        success: true,
+        data: db.settings,
+      });
+    }
+
     let setting = await Setting.findOne({ key: 'global_site_settings' });
 
     if (!setting) {
@@ -25,6 +34,25 @@ const getSettings = async (req, res, next) => {
 // @access  Private/Admin
 const updateSettings = async (req, res, next) => {
   try {
+    if (!isMongoReady()) {
+      const db = readDB();
+      if (req.body.siteConfig) {
+        db.settings.siteConfig = { ...db.settings.siteConfig, ...req.body.siteConfig };
+      }
+      if (req.body.contactInfo) {
+        db.settings.contactInfo = { ...db.settings.contactInfo, ...req.body.contactInfo };
+      }
+      if (req.body.tickerOffers !== undefined) {
+        db.settings.tickerOffers = req.body.tickerOffers;
+      }
+      writeDB(db);
+      return res.status(200).json({
+        success: true,
+        message: 'Global settings updated successfully',
+        data: db.settings,
+      });
+    }
+
     let setting = await Setting.findOne({ key: 'global_site_settings' });
 
     if (!setting) {
@@ -60,6 +88,14 @@ const updateSettings = async (req, res, next) => {
 // @access  Public
 const getTickerOffers = async (req, res, next) => {
   try {
+    if (!isMongoReady()) {
+      const db = readDB();
+      return res.status(200).json({
+        success: true,
+        data: db.settings?.tickerOffers || [],
+      });
+    }
+
     let setting = await Setting.findOne({ key: 'global_site_settings' });
     const ticker = setting?.tickerOffers || [];
     res.status(200).json({
@@ -76,8 +112,20 @@ const getTickerOffers = async (req, res, next) => {
 // @access  Private/Admin
 const updateTickerOffers = async (req, res, next) => {
   try {
-    let setting = await Setting.findOne({ key: 'global_site_settings' });
     const items = Array.isArray(req.body.items) ? req.body.items : Array.isArray(req.body) ? req.body : [];
+
+    if (!isMongoReady()) {
+      const db = readDB();
+      db.settings.tickerOffers = items;
+      writeDB(db);
+      return res.status(200).json({
+        success: true,
+        message: 'Marquee announcements updated successfully',
+        data: items,
+      });
+    }
+
+    let setting = await Setting.findOne({ key: 'global_site_settings' });
 
     if (!setting) {
       setting = await Setting.create({

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { readDB, isMongoReady } = require('../data/localStore');
 
 const protect = async (req, res, next) => {
   let token;
@@ -17,7 +18,16 @@ const protect = async (req, res, next) => {
         });
       }
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = await User.findById(decoded.id).select('-password');
+      if (isMongoReady()) {
+        req.user = await User.findById(decoded.id).select('-password');
+      } else {
+        const db = readDB();
+        const found = db.users.find((u) => u._id === decoded.id || u.id === decoded.id);
+        if (found) {
+          const { password: _p, ...safeUser } = found;
+          req.user = safeUser;
+        }
+      }
       if (!req.user) {
         return res.status(401).json({
           success: false,

@@ -5,6 +5,8 @@ import { ROUTES } from '../constants/routes';
 export const Home = lazy(() => import('../pages/public/Home'));
 export const Destinations = lazy(() => import('../pages/public/Destinations'));
 export const Celebrations = lazy(() => import('../pages/public/Celebrations'));
+export const Banquet = lazy(() => import('../pages/public/Banquet'));
+export const BanquetDetail = lazy(() => import('../pages/public/BanquetDetail'));
 export const Experiences = lazy(() => import('../pages/public/Celebrations'));
 export const Resorts = lazy(() => import('../pages/public/Celebrations'));
 export const ResortDetails = lazy(() => import('../pages/public/Celebrations'));
@@ -44,6 +46,8 @@ export const PUBLIC_ROUTES = [
   { path: ROUTES.DESTINATIONS, component: Destinations },
   { path: ROUTES.ABOUT, component: About },
   { path: ROUTES.CELEBRATIONS, component: Celebrations },
+  { path: ROUTES.BANQUET, component: Banquet },
+  { path: ROUTES.BANQUET_DETAIL, component: BanquetDetail },
   { path: ROUTES.EXPERIENCES, component: Celebrations },
   { path: ROUTES.RESORTS, component: Celebrations },
   { path: ROUTES.OFFERS, component: Offers },

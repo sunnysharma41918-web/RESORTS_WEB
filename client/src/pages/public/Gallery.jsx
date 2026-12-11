@@ -1,44 +1,93 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import {
   X,
   Maximize2,
   ChevronLeft,
   ChevronRight,
-  ArrowRight,
-  Sparkles,
+  ArrowUpRight,
   Star,
   MapPin,
-  Heart,
   ShieldCheck,
   Camera,
-  MessageSquare,
   Users,
   CheckCircle2,
   Send,
-  Loader2,
   LayoutGrid,
-  MoveHorizontal
+  MoveHorizontal,
 } from 'lucide-react';
 import ScrollReveal from '../../components/common/ScrollReveal';
-import { RoyalOrnamentDivider, IndianJaaliBorder } from '../../components/common/RoyalOrnamentDivider';
-import IndianArtBackground from '../../components/common/IndianArtBackground';
+import Flora from '../../components/common/Flora';
 import { galleryService } from '../../services/galleryService';
 import { getWhatsAppBookingUrl } from '../../data/contact';
+import { useGsapPage, useHeroIntro } from '../../hooks/useGsapAnimations';
+
+const script = { fontFamily: "'Caveat', cursive" };
+
+const CARD_COLORS = ['bg-[#b9e36a]', 'bg-[#f08a4b]', 'bg-[#f6c945]', 'bg-[#8fd3ec]'];
+const CARD_TILTS = ['rotate-[-1.5deg]', 'rotate-[1.2deg]', 'rotate-[-0.8deg]', 'rotate-[1.5deg]'];
+
+const DEFAULT_GALLERY_ITEMS = [
+  {
+    id: 'gal-1',
+    url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=85',
+    guestName: 'Aarav & Meera Kapoor',
+    location: 'Udaipur Heritage Palace',
+    rating: 5,
+    date: 'Recent Stay',
+    quote: 'Every sunrise over the courtyard felt like a private royal painting. Unmatched hospitality.',
+  },
+  {
+    id: 'gal-2',
+    url: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1400&q=85',
+    guestName: 'Rohan Malhotra Family',
+    location: 'Solang Valley Retreat',
+    rating: 5,
+    date: 'Winter Escape',
+    quote: 'Waking up to snow-dusted pines and warm masala chai on our cedar terrace was unforgettable.',
+  },
+  {
+    id: 'gal-3',
+    url: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1400&q=85',
+    guestName: 'Ananya & Vikram Nair',
+    location: 'Goa Coastal Sanctuary',
+    rating: 5,
+    date: 'Anniversary Trip',
+    quote: 'Private poolside dinners under the palms made our fifth anniversary truly magical.',
+  },
+  {
+    id: 'gal-4',
+    url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=85',
+    guestName: 'Devika Sharma',
+    location: 'Coorg Coffee Estates',
+    rating: 5,
+    date: 'Family Retreat',
+    quote: 'Slow mornings, misty estate walks, and the warmest concierge team we have ever met.',
+  },
+];
 
 export default function Gallery() {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(DEFAULT_GALLERY_ITEMS);
+  const [viewMode, setViewMode] = useState('scroller');
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [uploadData, setUploadData] = useState({ name: '', phone: '', location: '', note: '' });
   const [uploadSuccess, setUploadSuccess] = useState(false);
-  const [viewMode, setViewMode] = useState('scroller'); // 'scroller' | 'grid'
-  
+  const [uploadData, setUploadData] = useState({
+    name: '',
+    phone: '',
+    location: '',
+    note: '',
+  });
+
+  const pageRef = useRef(null);
+  const heroRef = useRef(null);
   const scrollerRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+
+  useHeroIntro(heroRef, true);
+  useGsapPage(pageRef);
 
   const checkScrollBounds = () => {
     if (scrollerRef.current) {
@@ -63,12 +112,15 @@ export default function Gallery() {
           const normalized = data.map((item, idx) => ({
             ...item,
             id: item.id || `gal-${idx}`,
-            url: item.url || item.image || 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=90',
+            url:
+              item.url ||
+              item.image ||
+              'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=90',
             location: item.location || item.specs || 'Sanctuary Destination',
             rating: item.rating || 5,
             guestName: item.guestName || 'Verified Guest',
             quote: item.quote || 'An extraordinary stay with unforgettable hospitality!',
-            date: item.date || 'Recent Stay'
+            date: item.date || 'Recent Stay',
           }));
           setItems(normalized);
         }
@@ -79,11 +131,15 @@ export default function Gallery() {
     loadGallery();
   }, []);
 
-  const featuredItems = useMemo(() => {
-    return items.slice(0, 4);
-  }, [items]);
+  useEffect(() => {
+    if (viewMode === 'scroller') {
+      const t = setTimeout(checkScrollBounds, 50);
+      return () => clearTimeout(t);
+    }
+  }, [items, viewMode]);
 
-  // Featured Auto-slide
+  const featuredItems = useMemo(() => items.slice(0, 4), [items]);
+
   useEffect(() => {
     if (featuredItems.length === 0) return;
     const timer = setInterval(() => {
@@ -92,7 +148,6 @@ export default function Gallery() {
     return () => clearInterval(timer);
   }, [featuredItems.length]);
 
-  // Keyboard navigation for lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
     const handleKeyDown = (e) => {
@@ -118,360 +173,414 @@ export default function Gallery() {
   };
 
   return (
-    <div className="w-full bg-[#FAF6F0] dark:bg-[#0A0806] text-[#2A1F17] dark:text-[#F3EEE0] overflow-hidden font-jakarta selection:bg-[#B38738] selection:text-white transition-colors duration-500">
-      
-      {/* ------------------------------------------------------------- */}
-      {/* 1. HERO: OUR HAPPY CUSTOMER MEMORIES                          */}
-      {/* ------------------------------------------------------------- */}
-      <section className="relative pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-8 border-b border-[#B38738]/20 text-center select-none overflow-hidden">
-        
-        {/* Subtle Indian Jaali Texture */}
-        <IndianArtBackground variant="full" opacity="opacity-[0.03] dark:opacity-[0.05]" />
-
-        {/* Ambient Top Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-[#B38738]/10 rounded-full blur-[140px] pointer-events-none" />
-
-        <div className="relative z-10 max-w-4xl mx-auto space-y-5">
-          
-          <ScrollReveal direction="up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#8F661E]/20 via-[#B38738]/30 to-[#8F661E]/20 border border-[#B38738]/40 shadow-sm">
-              <Star className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E] fill-current animate-pulse" />
-              <span className="text-[11px] font-cinzel font-bold tracking-[0.25em] text-[#8F661E] dark:text-[#E8C97E] uppercase">
-                AUTHENTIC GUEST VACATION CHRONICLES
-              </span>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={80}>
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-marcellus font-normal text-[#2A1F17] dark:text-[#FAF6ED] tracking-tight uppercase leading-[1.05]">
-              Our Happy <span className="text-[#8F661E] dark:text-[#E8C97E] font-cormorant italic lowercase tracking-normal">Customer Memories</span>
-            </h1>
-          </ScrollReveal>
-
-          <RoyalOrnamentDivider color="#B38738" className="my-1" />
-
-          <ScrollReveal direction="up" delay={120}>
-            <p className="text-base sm:text-xl text-[#6E5D4F] dark:text-[#C5BAAF] max-w-2xl mx-auto leading-relaxed font-cormorant font-light italic">
-              Joyful family smiles, sacred anniversary milestones, and unforgettable vacation stories captured by our cherished patrons.
-            </p>
-          </ScrollReveal>
-
-          {/* Live Stats Bar */}
-          <ScrollReveal direction="up" delay={160}>
-            <div className="pt-3 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-jakarta">
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E]" />
-                <span className="font-bold text-[#2A1F17] dark:text-[#FAF6ED]">10,000+</span>
-                <span className="text-[#6E5D4F] dark:text-[#A89B8F]">Delighted Families</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Star className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E] fill-current" />
-                <span className="font-bold text-[#2A1F17] dark:text-[#FAF6ED]">4.9 / 5.0</span>
-                <span className="text-[#6E5D4F] dark:text-[#A89B8F]">Patron Rating</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
-                <span className="font-bold text-[#2A1F17] dark:text-[#FAF6ED]">100%</span>
-                <span className="text-[#6E5D4F] dark:text-[#A89B8F]">Verified Guest Reviews</span>
-              </div>
-            </div>
-          </ScrollReveal>
-
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 2. DEDICATED CUSTOMER MEMORIES SLIDER / SCROLLER              */}
-      {/* ------------------------------------------------------------- */}
-      <section className="relative py-12 sm:py-20 px-4 sm:px-8 lg:px-16 max-w-7xl mx-auto select-none overflow-hidden">
-        
-        {/* Subtle Indian Jaali & Palace Mandala Background Art */}
-        <IndianArtBackground variant="full" opacity="opacity-[0.035] dark:opacity-[0.055]" />
-
-        {/* Ambient Radial Golden Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#B38738]/5 rounded-full blur-[140px] pointer-events-none" />
-
-        {/* Scroller Header with Navigation Arrows */}
-        <div className="relative z-10 flex items-end justify-between gap-4 mb-8 pb-4 border-b border-[#B38738]/20">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#B38738] animate-ping" />
-              <span className="text-[11px] font-cinzel text-[#8F661E] dark:text-[#E8C97E] uppercase font-bold tracking-widest">
-                FEATURED GUEST CHRONICLES ({items.length} MEMORIES)
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-marcellus text-[#2A1F17] dark:text-[#FAF6ED] uppercase">
-              Vacation Memories Slider
-            </h2>
-          </div>
-
-          {/* Left & Right Scroller Navigation Arrows */}
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleScrollBy('left')}
-              disabled={!canScrollLeft}
-              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
-                canScrollLeft
-                  ? 'border-[#B38738] bg-white dark:bg-[#16120E] text-[#8F661E] dark:text-[#E8C97E] hover:bg-[#B38738] hover:text-white shadow-lg'
-                  : 'border-[#B38738]/20 text-gray-400 opacity-40 cursor-not-allowed'
-              }`}
-              aria-label="Previous Slide"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleScrollBy('right')}
-              disabled={!canScrollRight}
-              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
-                canScrollRight
-                  ? 'border-[#B38738] bg-white dark:bg-[#16120E] text-[#8F661E] dark:text-[#E8C97E] hover:bg-[#B38738] hover:text-white shadow-lg'
-                  : 'border-[#B38738]/20 text-gray-400 opacity-40 cursor-not-allowed'
-              }`}
-              aria-label="Next Slide"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Horizontal Slider / Scroller Track */}
-        <div
-          ref={scrollerRef}
-          onScroll={checkScrollBounds}
-          className="flex items-stretch gap-6 sm:gap-8 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-8 pt-2 px-1 no-scrollbar select-none"
-          style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none'
-          }}
+    <div ref={pageRef} className="w-full bg-[#f6ecd9] text-[#3b2a26] overflow-hidden font-sans selection:bg-[#d97736] selection:text-white">
+      {/* 1. VIDEO HERO (matches Home & Banquet hero height + floating navbar) */}
+      <div className="relative bg-[#f6ecd9] px-[10px] sm:px-4 pt-3 sm:pt-4 pb-6 sm:pb-10 select-none">
+        <section
+          ref={heroRef}
+          aria-label="Guest memories hero"
+          className="relative min-h-[540px] sm:min-h-[calc(100dvh-32px)] lg:h-[calc(100dvh-32px)] lg:max-h-[840px] rounded-[22px] md:rounded-[32px] overflow-hidden bg-[#241916] text-[#f6ecd9] pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-8 flex items-center"
         >
-          {items.map((item, idx) => (
-            <motion.div
-              key={item.id || idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-20px' }}
-              transition={{ duration: 0.4, delay: (idx % 3) * 0.06 }}
-              whileHover={{ y: -6 }}
-              className="w-[300px] sm:w-[360px] md:w-[410px] shrink-0 snap-start flex flex-col justify-between bg-white dark:bg-[#14100C] rounded-3xl border border-[#B38738]/25 hover:border-[#B38738] shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden group cursor-pointer"
-              onClick={() => setLightboxIndex(idx)}
-            >
-              
-              {/* Uniform 16:10 Photo Container with Badges */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-black/10 shrink-0">
-                <img
-                  src={item.url}
-                  alt={item.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-[0.96]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
+          {/* Background video (/videos/gall.mp4) with poster fallback */}
+          <video
+            data-parallax="6"
+            src="/videos/gall.mp4"
+            poster={DEFAULT_GALLERY_ITEMS[0].url}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label="Country Holidays guest memories background video"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-b from-[#241916]/80 via-[#241916]/45 to-[#241916]/85 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#241916]/75 via-[#241916]/30 to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
 
-                {/* Top Overlay Badges */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-[#E8C97E]/70 text-[10px] font-cinzel text-[#E8C97E] font-bold shadow-md">
-                    <Star className="w-3 h-3 fill-current text-[#E8C97E]" />
-                    <span>5.0 SATISFACTION</span>
-                  </div>
+          <Flora
+            type="poppy"
+            className="absolute -top-8 -right-8 sm:-top-10 sm:-right-10 w-24 sm:w-36 lg:w-44 rotate-[18deg] opacity-100"
+          />
+          <div className="relative z-10 max-w-7xl w-full mx-auto px-2 sm:px-4">
+            <div className="max-w-3xl">
+              <p data-hero-sub className="text-2xl sm:text-3xl text-[#f08a4b] mb-2" style={script}>
+                Authentic guest vacation chronicles
+              </p>
+              <h1 data-hero-title className="font-cormorant font-semibold uppercase text-[2.7rem] sm:text-7xl lg:text-[5.5rem] leading-[0.95] tracking-[0.01em] text-[#f6ecd9]">
+                Our happy
+                <span className="block italic font-medium normal-case text-[#f6ecd9]/95">
+                  customer memories
+                </span>
+              </h1>
+              <p data-hero-sub className="mt-6 max-w-xl text-sm sm:text-base text-[#f6ecd9]/80 leading-relaxed font-light">
+                Joyful family smiles, sacred anniversary milestones, and unforgettable vacation stories
+                captured by our cherished patrons.
+              </p>
 
-                  <div className="w-8 h-8 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-md">
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-
-                {/* Bottom Overlay Location Tag */}
-                <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between z-10 pointer-events-none">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white/90 text-[11px] font-jakarta border border-white/15 truncate max-w-[85%]">
-                    <MapPin className="w-3 h-3 text-[#E8C97E] shrink-0" />
-                    <span className="truncate">{item.location}</span>
+              <div data-hero-cta className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <a
+                  href="#memories"
+                  data-magnetic
+                  className="group inline-flex items-center gap-3 pl-7 pr-2 py-2 rounded-full bg-[#f6ecd9] hover:bg-white text-[#3b2a26] text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <span>Browse memories</span>
+                  <span className="w-8 h-8 rounded-full bg-[#3b2a26] text-[#f6ecd9] flex items-center justify-center">
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
-                </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsUploadModalOpen(true)}
+                  className="text-xs uppercase tracking-[0.2em] font-semibold text-[#f6ecd9] border-b border-[#f6ecd9]/40 pb-0.5 hover:border-[#f08a4b] hover:text-[#f08a4b] transition-colors cursor-pointer"
+                >
+                  Share your story
+                </button>
               </div>
 
-              {/* Card Body Details with Impeccable Alignment */}
-              <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                
-                <div className="space-y-3">
-                  {/* Patron Tag & Date / Stay Category */}
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-jakarta font-bold text-[#8F661E] dark:text-[#E8C97E] truncate">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#B38738] dark:text-[#E8C97E] shrink-0" />
-                      <span className="truncate">{item.guestName}</span>
-                    </span>
-                    <span className="text-[10px] font-cinzel tracking-wider text-[#6E5D4F] dark:text-[#A89B8F] shrink-0 font-semibold uppercase">
-                      {item.date}
-                    </span>
-                  </div>
+              <div className="mt-8 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#3b2a26]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b9e36a] px-3.5 py-1.5">
+                  <Users className="w-3.5 h-3.5" /> 10,000+ delighted families
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f08a4b] px-3.5 py-1.5">
+                  <Star className="w-3.5 h-3.5 fill-current" /> 4.9 / 5.0 patron rating
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f6c945] px-3.5 py-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5" /> 100% verified reviews
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
 
-                  {/* Title */}
-                  <h3 className="font-marcellus text-lg sm:text-xl text-[#2A1F17] dark:text-[#FAF6ED] leading-snug group-hover:text-[#8F661E] dark:group-hover:text-[#E8C97E] transition-colors line-clamp-1">
-                    {item.title}
-                  </h3>
-
-                  {/* Star Rating Strip */}
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, sIdx) => (
-                      <Star key={sIdx} className="w-3.5 h-3.5 fill-[#B38738] text-[#B38738] dark:fill-[#E8C97E] dark:text-[#E8C97E]" />
-                    ))}
-                    <span className="text-[11px] font-jakarta font-bold text-[#2A1F17] dark:text-[#FAF6ED] ml-1.5">
-                      5.0
-                    </span>
-                  </div>
-
-                  {/* Quote Box with Consistent Height Alignment */}
-                  <div className="bg-[#FAF6F0] dark:bg-[#1A140F] p-3.5 rounded-2xl border border-[#B38738]/20 relative min-h-[64px] flex items-center">
-                    <p className="text-xs sm:text-sm font-cormorant italic text-[#4A3B32] dark:text-[#D5CBC2] line-clamp-2 leading-relaxed">
-                      "{item.quote}"
-                    </p>
-                  </div>
-                </div>
-
-                {/* Card Footer Pinned to Bottom */}
-                <div className="pt-3 border-t border-[#B38738]/15 flex items-center justify-between text-xs text-[#6E5D4F] dark:text-[#A89B8F] mt-auto">
-                  <span className="text-[11px] font-jakarta text-[#8F661E] dark:text-[#E8C97E] font-medium">
-                    Verified Guest Review
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 text-xs font-cinzel font-bold text-[#8F661E] dark:text-[#E8C97E] group-hover:translate-x-1 transition-transform">
-                    <span>EXPLORE</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-
+      {/* 2. MEMORIES */}
+      <section id="memories" aria-label="Guest memories" className="px-2.5 sm:px-4 pb-12 sm:pb-20 scroll-mt-20">
+        <div className="max-w-7xl mx-auto">
+          <ScrollReveal direction="up">
+            <div className="px-2 sm:px-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-2xl sm:text-3xl text-[#d97736]" style={script}>
+                  Moments across our sanctuaries
+                </p>
+                <h2 className="font-cormorant font-semibold uppercase text-4xl sm:text-5xl leading-[0.98]">
+                  Guest <span className="italic font-medium normal-case">chronicles</span>
+                </h2>
               </div>
 
-            </motion.div>
-          ))}
-        </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('scroller')}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${viewMode === 'scroller'
+                      ? 'bg-[#3b2a26] text-[#f6ecd9] border-[#3b2a26]'
+                      : 'border-[#3b2a26]/30 text-[#3b2a26] hover:border-[#3b2a26]'
+                    }`}
+                >
+                  <MoveHorizontal className="w-3.5 h-3.5" />
+                  Slider
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${viewMode === 'grid'
+                      ? 'bg-[#3b2a26] text-[#f6ecd9] border-[#3b2a26]'
+                      : 'border-[#3b2a26]/30 text-[#3b2a26] hover:border-[#3b2a26]'
+                    }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  Grid
+                </button>
 
-        {/* Footer Navigation Bar */}
-        <div className="flex items-center justify-between pt-2 border-t border-[#B38738]/15 text-xs font-jakarta text-[#6E5D4F] dark:text-[#888888]">
-          <span className="flex items-center gap-2 font-cinzel tracking-wider text-[11px]">
-            <MoveHorizontal className="w-4 h-4 text-[#B38738]" />
-            <span>Swipe or click arrows to explore stories</span>
-          </span>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#B38738]" />
-            <span className="font-mono text-[11px] font-semibold">{items.length} Memories Available</span>
+                {viewMode === 'scroller' && (
+                  <div className="hidden sm:flex items-center gap-1.5 ml-2">
+                    <button
+                      type="button"
+                      onClick={() => handleScrollBy('left')}
+                      disabled={!canScrollLeft}
+                      aria-label="Scroll left"
+                      className="w-10 h-10 rounded-full border border-[#3b2a26]/40 flex items-center justify-center hover:bg-[#3b2a26] hover:text-[#f6ecd9] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleScrollBy('right')}
+                      disabled={!canScrollRight}
+                      aria-label="Scroll right"
+                      className="w-10 h-10 rounded-full border border-[#3b2a26]/40 flex items-center justify-center hover:bg-[#3b2a26] hover:text-[#f6ecd9] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="mt-8 mx-2 sm:mx-6 h-px bg-[#3b2a26]/25" />
+          </ScrollReveal>
+
+          <div className="mt-6 rounded-[22px] sm:rounded-[32px] bg-[#3b2a26] text-[#f6ecd9] py-8 sm:py-12">
+            <div className="px-5 sm:px-10 lg:px-14 flex items-center justify-between gap-4 mb-6">
+              <p className="text-2xl sm:text-3xl text-[#f08a4b]" style={script}>
+                Making memories special
+              </p>
+              <span className="font-cormorant text-lg text-[#f6ecd9]/60">
+                {items.length} {items.length === 1 ? 'memory' : 'memories'}
+              </span>
+            </div>
+
+            {items.length === 0 ? (
+              <div className="px-6 py-16 text-center space-y-3">
+                <Camera className="w-9 h-9 mx-auto text-[#f6ecd9]/60" />
+                <p className="font-cormorant font-semibold text-3xl">No memories yet</p>
+                <p className="text-sm text-[#f6ecd9]/70 font-light">
+                  Guest stories will appear here shortly.
+                </p>
+              </div>
+            ) : viewMode === 'scroller' ? (
+              <div
+                ref={scrollerRef}
+                onScroll={checkScrollBounds}
+                className="flex gap-5 sm:gap-7 overflow-x-auto snap-x snap-mandatory px-5 sm:px-10 lg:px-14 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {items.map((item, idx) => (
+                  <article
+                    key={item.id}
+                    onClick={() => setLightboxIndex(idx)}
+                    className={`group cursor-pointer snap-start shrink-0 w-[280px] sm:w-[330px] ${CARD_COLORS[idx % CARD_COLORS.length]
+                      } ${CARD_TILTS[idx % CARD_TILTS.length]} hover:rotate-0 text-[#3b2a26] p-3 pb-5 rounded-[22px] shadow-[0_18px_36px_rgba(0,0,0,0.3)] transition-all duration-300`}
+                  >
+                    <div className="relative aspect-[4/3] rounded-[16px] overflow-hidden bg-[#241916]">
+                      <img
+                        src={item.url}
+                        alt={item.guestName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        loading="lazy"
+                      />
+                      <span className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[#fbf5e8]/90 text-[#3b2a26] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Maximize2 className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                    <div className="mt-3 px-1">
+                      <p className="text-2xl leading-none truncate" style={script}>
+                        {item.guestName}
+                      </p>
+                      <p className="mt-1.5 text-xs text-[#3b2a26]/80 line-clamp-2 leading-relaxed">
+                        &ldquo;{item.quote}&rdquo;
+                      </p>
+                      <div className="mt-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#3b2a26]/70">
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {item.location}
+                        </span>
+                        <span>{item.date}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="px-5 sm:px-10 lg:px-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {items.map((item, idx) => (
+                  <article
+                    key={item.id}
+                    onClick={() => setLightboxIndex(idx)}
+                    className={`group cursor-pointer ${CARD_COLORS[idx % CARD_COLORS.length]
+                      } text-[#3b2a26] p-3 pb-5 rounded-[22px] shadow-[0_16px_32px_rgba(0,0,0,0.25)] hover:-translate-y-1 transition-all duration-300`}
+                  >
+                    <div className="relative aspect-[4/3] rounded-[16px] overflow-hidden bg-[#241916]">
+                      <img
+                        src={item.url}
+                        alt={item.guestName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="mt-3 px-1">
+                      <p className="text-2xl leading-none truncate" style={script}>
+                        {item.guestName}
+                      </p>
+                      <p className="mt-1.5 text-xs text-[#3b2a26]/80 line-clamp-2 leading-relaxed">
+                        &ldquo;{item.quote}&rdquo;
+                      </p>
+                      <div className="mt-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#3b2a26]/70">
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {item.location}
+                        </span>
+                        <span>{item.date}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-
       </section>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 4. GUEST MEMORY SUBMISSION MODAL                              */}
-      {/* ------------------------------------------------------------- */}
+      {/* 3. SHARE CTA */}
+      <section aria-label="Share your story" className="px-2.5 sm:px-4 pb-12 sm:pb-20">
+        <ScrollReveal direction="up">
+          <div className="relative max-w-7xl mx-auto rounded-[22px] sm:rounded-[32px] bg-[#f08a4b] text-[#3b2a26] px-6 sm:px-14 py-12 sm:py-16 overflow-hidden">
+            <Flora
+              type="sunflower"
+              className="hidden sm:block absolute -top-10 -right-10 w-36 lg:w-44 rotate-[8deg] opacity-100"
+            />
+            <Flora
+              type="leaf"
+              className="absolute -bottom-8 -left-8 w-24 sm:w-32 lg:w-40 -rotate-[20deg] opacity-100"
+            />
+            <div className="relative z-10 max-w-2xl">
+              <p className="text-2xl sm:text-3xl" style={script}>
+                Your story belongs here
+              </p>
+              <h2 className="font-cormorant font-semibold uppercase text-3xl sm:text-5xl leading-[1.02] mt-1">
+                Had a memorable stay?
+                <span className="block italic font-medium normal-case">share your moment</span>
+              </h2>
+              <p className="mt-4 text-sm sm:text-base font-light leading-relaxed max-w-lg">
+                Our guest relations team will review your note and feature it in our customer
+                chronicles.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => setIsUploadModalOpen(true)}
+                  className="group inline-flex items-center gap-3 pl-7 pr-2 py-2 rounded-full bg-[#3b2a26] hover:bg-[#241916] text-[#f6ecd9] text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <span>Share your story</span>
+                  <span className="w-8 h-8 rounded-full bg-[#f6ecd9] text-[#3b2a26] flex items-center justify-center">
+                    <Send className="w-4 h-4" />
+                  </span>
+                </button>
+                <a
+                  href={getWhatsAppBookingUrl('Hello Country Holidays, I would like to share my stay memory!')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs uppercase tracking-[0.18em] font-semibold border-b border-[#3b2a26]/50 pb-0.5 hover:opacity-70 transition-opacity"
+                >
+                  Send via WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* 4. SUBMISSION MODAL */}
       <AnimatePresence>
         {isUploadModalOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-50 bg-[#241916]/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
             onClick={() => setIsUploadModalOpen(false)}
           >
             <motion.div
-              initial={{ scale: 0.92, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.92, y: 20 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Share your story"
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-lg w-full bg-white dark:bg-[#18130F] border border-[#B38738]/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative"
+              className="relative w-full max-w-lg rounded-[26px] bg-[#fbf5e8] text-[#3b2a26] p-6 sm:p-8 shadow-2xl"
             >
               <button
+                type="button"
                 onClick={() => setIsUploadModalOpen(false)}
-                className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#FAF6F0] dark:bg-[#0E0C0A] text-[#2A1F17] dark:text-white flex items-center justify-center hover:bg-[#B38738] hover:text-white transition-colors cursor-pointer"
+                aria-label="Close modal"
+                className="absolute top-5 right-5 w-10 h-10 rounded-full border border-[#3b2a26]/40 hover:bg-[#3b2a26] hover:text-[#f6ecd9] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
               {uploadSuccess ? (
-                <div className="text-center py-8 space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-[#B38738]/10 text-[#B38738] dark:text-[#E8C97E] flex items-center justify-center mx-auto border-2 border-[#B38738]">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-2xl font-marcellus text-[#2A1F17] dark:text-[#FAF6ED]">
-                    Memory Transmitted!
-                  </h3>
-                  <p className="text-xs text-[#6E5D4F] dark:text-[#A89B8F]">
-                    Thank you for sharing your royal vacation moment. Our guest relations team will review and feature it in our customer chronicles!
+                <div className="py-10 text-center space-y-3">
+                  <CheckCircle2 className="w-10 h-10 text-[#3b2a26] mx-auto" />
+                  <h3 className="font-cormorant font-semibold text-3xl">Thank You!</h3>
+                  <p className="text-sm text-[#6b574d]">
+                    Your vacation memory has been shared with our guest relations desk.
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleUploadSubmit} className="space-y-4">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-cinzel text-[#8F661E] dark:text-[#E8C97E] uppercase font-bold tracking-widest">
-                      ✦ GUEST MEMORY SUBMISSION
-                    </span>
-                    <h3 className="text-2xl font-marcellus text-[#2A1F17] dark:text-[#FAF6ED] uppercase">
-                      Share Your Story
+                <form onSubmit={handleUploadSubmit} className="space-y-5">
+                  <div>
+                    <p className="text-2xl text-[#d97736]" style={script}>
+                      Guest chronicles
+                    </p>
+                    <h3 className="font-cormorant font-semibold text-3xl uppercase">
+                      Share your story
                     </h3>
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-cinzel uppercase text-[#8F661E] dark:text-[#E8C97E] font-bold block mb-1">
-                      Guest / Family Name *
+                    <label className="block text-[10px] uppercase tracking-[0.18em] font-semibold text-[#3b2a26]/65 mb-1">
+                      Your name *
                     </label>
                     <input
                       type="text"
                       required
                       value={uploadData.name}
                       onChange={(e) => setUploadData({ ...uploadData, name: e.target.value })}
-                      placeholder="e.g. The Sharma Family / Dr. Verma"
-                      className="w-full px-4 py-2.5 bg-[#FAF6F0] dark:bg-[#0E0C0A] border border-[#B38738]/25 focus:border-[#B38738] rounded-xl text-xs text-[#2A1F17] dark:text-[#FAF6ED] focus:outline-none"
+                      placeholder="Full name"
+                      className="w-full bg-transparent border-b border-[#3b2a26]/25 focus:border-[#d97736] py-2 text-sm focus:outline-none"
                     />
                   </div>
-
                   <div>
-                    <label className="text-[11px] font-cinzel uppercase text-[#8F661E] dark:text-[#E8C97E] font-bold block mb-1">
-                      WhatsApp Phone *
+                    <label className="block text-[10px] uppercase tracking-[0.18em] font-semibold text-[#3b2a26]/65 mb-1">
+                      Phone / WhatsApp
                     </label>
                     <input
                       type="tel"
-                      required
                       value={uploadData.phone}
                       onChange={(e) => setUploadData({ ...uploadData, phone: e.target.value })}
-                      placeholder="+91 98991 08543"
-                      className="w-full px-4 py-2.5 bg-[#FAF6F0] dark:bg-[#0E0C0A] border border-[#B38738]/25 focus:border-[#B38738] rounded-xl text-xs text-[#2A1F17] dark:text-[#FAF6ED] focus:outline-none font-mono"
+                      placeholder="+91 98XXX XXXXX"
+                      className="w-full bg-transparent border-b border-[#3b2a26]/25 focus:border-[#d97736] py-2 text-sm focus:outline-none"
                     />
                   </div>
-
                   <div>
-                    <label className="text-[11px] font-cinzel uppercase text-[#8F661E] dark:text-[#E8C97E] font-bold block mb-1">
-                      Resort / Location Visited
+                    <label className="block text-[10px] uppercase tracking-[0.18em] font-semibold text-[#3b2a26]/65 mb-1">
+                      Resort or destination
                     </label>
                     <input
                       type="text"
                       value={uploadData.location}
                       onChange={(e) => setUploadData({ ...uploadData, location: e.target.value })}
-                      placeholder="e.g. Azure Coast Sanctuary, Goa"
-                      className="w-full px-4 py-2.5 bg-[#FAF6F0] dark:bg-[#0E0C0A] border border-[#B38738]/25 focus:border-[#B38738] rounded-xl text-xs text-[#2A1F17] dark:text-[#FAF6ED] focus:outline-none"
+                      placeholder="e.g. Udaipur, Goa, Solang Valley"
+                      className="w-full bg-transparent border-b border-[#3b2a26]/25 focus:border-[#d97736] py-2 text-sm focus:outline-none"
                     />
                   </div>
-
                   <div>
-                    <label className="text-[11px] font-cinzel uppercase text-[#8F661E] dark:text-[#E8C97E] font-bold block mb-1">
-                      Vacation Note & Review Quote
+                    <label className="block text-[10px] uppercase tracking-[0.18em] font-semibold text-[#3b2a26]/65 mb-1">
+                      Your memory *
                     </label>
                     <textarea
+                      required
                       rows={3}
                       value={uploadData.note}
                       onChange={(e) => setUploadData({ ...uploadData, note: e.target.value })}
-                      placeholder="Describe your favorite moment, service experience, or dining highlight..."
-                      className="w-full px-4 py-2.5 bg-[#FAF6F0] dark:bg-[#0E0C0A] border border-[#B38738]/25 focus:border-[#B38738] rounded-xl text-xs text-[#2A1F17] dark:text-[#FAF6ED] focus:outline-none resize-none"
+                      placeholder="Tell us about your favorite moment..."
+                      className="w-full bg-transparent border-b border-[#3b2a26]/25 focus:border-[#d97736] py-2 text-sm focus:outline-none"
                     />
                   </div>
 
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      className="w-full py-3 bg-[#B38738] hover:bg-[#8F661E] text-white font-cinzel font-bold text-xs uppercase tracking-[0.2em] rounded-full shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
+                  <button
+                    type="submit"
+                    className="group w-full inline-flex items-center justify-center gap-3 pl-7 pr-2.5 py-2.5 rounded-full bg-[#3b2a26] hover:bg-[#241916] text-[#f6ecd9] text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 cursor-pointer"
+                  >
+                    <span>Submit memory</span>
+                    <span className="w-8 h-8 rounded-full bg-[#f6ecd9] text-[#3b2a26] flex items-center justify-center">
                       <Send className="w-3.5 h-3.5" />
-                      <span>SUBMIT FOR GUEST GALLERY</span>
-                    </button>
-                  </div>
+                    </span>
+                  </button>
                 </form>
               )}
             </motion.div>
@@ -479,114 +588,79 @@ export default function Gallery() {
         )}
       </AnimatePresence>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 5. FULLSCREEN CINEMATIC LIGHTBOX                               */}
-      {/* ------------------------------------------------------------- */}
+      {/* 5. LIGHTBOX */}
       <AnimatePresence>
         {activeLightboxItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 select-none"
             onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-50 bg-[#241916]/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
           >
-            {/* Close Button */}
-            <button
-              onClick={() => setLightboxIndex(null)}
-              className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-50 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Left Nav Button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex((prev) => (prev - 1 + items.length) % items.length);
-              }}
-              className="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-50 cursor-pointer"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-
-            {/* Right Nav Button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex((prev) => (prev + 1) % items.length);
-              }}
-              className="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-50 cursor-pointer"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
-
-            {/* Lightbox Modal Box */}
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-5xl w-full bg-[#16120E] border border-[#B38738]/40 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+              className="relative max-w-3xl w-full rounded-[26px] bg-[#fbf5e8] text-[#3b2a26] p-4 sm:p-6 shadow-2xl"
             >
-              <div className="relative flex-1 min-h-[350px] max-h-[60vh] bg-black">
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                aria-label="Close lightbox"
+                className="absolute top-6 right-6 z-10 w-10 h-10 rounded-full bg-[#3b2a26] text-[#f6ecd9] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="relative aspect-[16/10] rounded-[18px] overflow-hidden bg-[#241916]">
                 <img
                   src={activeLightboxItem.url}
-                  alt={activeLightboxItem.title}
-                  className="w-full h-full object-contain"
+                  alt={activeLightboxItem.guestName}
+                  className="w-full h-full object-cover"
                 />
               </div>
 
-              {/* Lightbox Footer Info */}
-              <div className="p-6 sm:p-8 bg-[#18130F] border-t border-[#B38738]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-cinzel text-[#E8C97E] uppercase font-bold tracking-widest flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-current" />
-                      <span>5.0 GUEST SATISFACTION</span>
-                    </span>
-                    <span className="text-xs text-white/70 font-jakarta">
-                      • Guest: <strong className="text-white">{activeLightboxItem.guestName}</strong>
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-marcellus text-white">
-                    {activeLightboxItem.title}
-                  </h3>
-                  {activeLightboxItem.quote && (
-                    <p className="text-sm font-cormorant italic text-[#E8C97E]">
-                      "{activeLightboxItem.quote}"
-                    </p>
-                  )}
-                  <div className="flex items-center gap-1.5 text-xs text-white/60 font-jakarta">
-                    <MapPin className="w-3.5 h-3.5 text-[#B38738]" />
-                    <span>{activeLightboxItem.location}</span>
-                  </div>
+              <div className="mt-4 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p className="text-3xl text-[#d97736]" style={script}>
+                    {activeLightboxItem.guestName}
+                  </p>
+                  <p className="text-sm text-[#6b574d] mt-1">
+                    &ldquo;{activeLightboxItem.quote}&rdquo;
+                  </p>
+                  <p className="mt-2 text-[11px] uppercase tracking-wider font-semibold text-[#3b2a26]/65 inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#d97736]" />
+                    {activeLightboxItem.location}
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <a
-                    href={getWhatsAppBookingUrl(`Hello Country Holidays Hotels & Resorts, I am viewing "${activeLightboxItem.title}" (${activeLightboxItem.guestName}) from the Happy Customer Gallery and would like to know more about this stay.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-6 py-3 bg-[#B38738] hover:bg-[#8F661E] text-white text-xs font-cinzel font-bold uppercase tracking-wider rounded-full transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxIndex((prev) => (prev - 1 + items.length) % items.length)
+                    }
+                    aria-label="Previous memory"
+                    className="w-10 h-10 rounded-full border border-[#3b2a26]/40 hover:bg-[#3b2a26] hover:text-[#f6ecd9] flex items-center justify-center cursor-pointer"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Inquire About This Stay</span>
-                  </a>
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex((prev) => (prev + 1) % items.length)}
+                    aria-label="Next memory"
+                    className="w-10 h-10 rounded-full border border-[#3b2a26]/40 hover:bg-[#3b2a26] hover:text-[#f6ecd9] flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
-
             </motion.div>
-
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Bottom Heritage Border */}
-      <IndianJaaliBorder />
-
     </div>
   );
 }

@@ -47,3 +47,12 @@
 .aspect-editorial {
   aspect-ratio: 4 / 5;
 }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-card-lift] {
+    transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-card-lift]:hover {
+    box-shadow: 0 22px 44px -12px rgba(59, 42, 38, 0.24);
+  }
+}

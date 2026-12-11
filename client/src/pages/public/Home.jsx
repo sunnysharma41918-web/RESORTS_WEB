@@ -1,5 +1,5 @@
 import React from 'react';
-import HomeHero from '../../features/home/components/HomeHero';
+import EditorialFrameHero from '../../features/home/components/EditorialFrameHero';
 import ResortStory from '../../features/home/components/ResortStory';
 import RoomsSuitesSection from '../../features/home/components/RoomsSuitesSection';
 import DestinationSection from '../../features/home/components/DestinationSection';
@@ -14,8 +14,8 @@ export default function Home() {
 
   return (
     <div className="relative w-full overflow-hidden bg-[#FAF6F0] dark:bg-[#14110E] text-[#2A1F17] dark:text-[#F3EEE0] transition-colors duration-500">
-      {/* 1. HERO (Kept untouched as requested) */}
-      <HomeHero data={hero} />
+      {/* 1. HERO */}
+      <EditorialFrameHero />
 
       {/* CONTINUOUS CONNECTING COLOR GRAPHIC SPINE ACROSS ALL SECTIONS */}
       <div className="relative w-full">

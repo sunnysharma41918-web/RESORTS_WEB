@@ -1,8 +1,22 @@
-import React from 'react';
-import { Star, Crown, Quote } from 'lucide-react';
-import ScrollReveal from '../../../components/common/ScrollReveal';
-import { RoyalOrnamentDivider, IndianJaaliBorder, RoyalBackgroundCurves } from '../../../components/common/RoyalOrnamentDivider';
-import IndianArtBackground from '../../../components/common/IndianArtBackground';
+import React, { useEffect, useRef } from 'react';
+import { Star } from 'lucide-react';
+import { gsap } from 'gsap';
+import { useGsapPage } from '../../../hooks/useGsapAnimations';
+
+// Removed imports (not used in this design):
+// ScrollReveal, RoyalOrnamentDivider, IndianJaaliBorder,
+// RoyalBackgroundCurves, IndianArtBackground
+
+/* Design tokens (Havanza palette) */
+const CREAM = '#FBF1E1';
+const ESPRESSO = '#43322D';
+const ESPRESSO_DEEP = '#352722';
+const ORANGE = '#FF9F5A';
+const CARD_COLORS = ['#A8E86B', '#FF9F5A', '#FFD966', '#6CCBF5'];
+
+const FONT_DISPLAY = "'Playfair Display', Georgia, serif";
+const FONT_SCRIPT = "'Yellowtail', cursive";
+const FONT_BODY = "'DM Sans', system-ui, sans-serif";
 
 const ALL_REVIEWS = [
   {
@@ -87,108 +101,195 @@ const ALL_REVIEWS = [
   },
 ];
 
-function ReviewCard({ review }) {
+const TILTS = [-2.5, 1.5, -1, 2.5, -1.5, 1];
+
+/* Polaroid-style review: pastel paper, portrait on top, quote, signature */
+function ReviewCard({ review, index }) {
+  const bg = CARD_COLORS[index % CARD_COLORS.length];
+  const tilt = TILTS[index % TILTS.length];
+
   return (
-    <div className="shrink-0 w-[300px] sm:w-[350px] lg:w-[380px] p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-[#1C1713]/95 border border-[#C5A880]/40 shadow-sm hover:shadow-md hover:border-[#C5A880] transition-all duration-300 flex flex-col justify-between select-none font-sans">
-      <div className="space-y-3.5">
-        {/* Star Rating & Quote Icon */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1 text-[#C5A880]">
-            {[...Array(review.rating || 5)].map((_, i) => (
-              <Star key={i} className="w-3.5 h-3.5 fill-current stroke-none" />
-            ))}
-          </div>
-          <Quote className="w-5 h-5 text-[#C5A880]/30" />
-        </div>
-
-        {/* Review Quote */}
-        <p className="text-xs sm:text-sm leading-relaxed text-[#6E5D4F] dark:text-[#D1C7BD] font-serif font-light">
-          "{review.quote}"
-        </p>
-      </div>
-
-      {/* Author Details */}
-      <div className="flex items-center gap-3 pt-5 mt-4 border-t border-[#C5A880]/20">
+    <figure
+      className="gr-card shrink-0 w-[270px] sm:w-[310px] p-3 pb-5 rounded-sm shadow-xl select-none"
+      style={{ background: bg, color: ESPRESSO, '--tilt': `${tilt}deg` }}
+    >
+      <div className="flex items-center gap-3">
         <img
           src={review.avatar}
           alt={review.author}
-          className="w-10 h-10 rounded-full object-cover ring-1 ring-[#C5A880]/50 shrink-0"
           loading="lazy"
+          className="w-14 h-14 rounded-full object-cover border-2"
+          style={{ borderColor: CREAM }}
         />
-        <div className="min-w-0">
-          <h4 className="text-sm font-serif font-bold text-[#2A1F17] dark:text-[#F3EEE0] truncate">
+        <figcaption className="min-w-0">
+          <span
+            className="block italic text-lg leading-tight truncate"
+            style={{ fontFamily: FONT_DISPLAY }}
+          >
             {review.author}
-          </h4>
-          <p className="text-[11px] text-[#6E5D4F] dark:text-[#B8A89A] truncate font-sans">
-            {review.role}
-          </p>
-        </div>
+          </span>
+          <span className="block text-xs opacity-75 truncate">{review.role}</span>
+        </figcaption>
+      </div>
+
+      <div className="flex items-center gap-0.5 mt-4" aria-label={`${review.rating} out of 5 stars`}>
+        {[...Array(review.rating || 5)].map((_, i) => (
+          <Star key={i} className="w-3.5 h-3.5 fill-current stroke-none" />
+        ))}
+      </div>
+
+      <blockquote
+        className="mt-2 text-[15px] leading-relaxed"
+        style={{ fontFamily: FONT_DISPLAY, fontStyle: 'italic' }}
+      >
+        “{review.quote}”
+      </blockquote>
+    </figure>
+  );
+}
+
+function MarqueeRow({ items, reverse = false, offset = 0 }) {
+  const doubled = [...items, ...items];
+  const containerRef = useRef(null);
+  const trackRef = useRef(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const container = containerRef.current;
+    if (!track || !container) return;
+
+    const mm = gsap.matchMedia();
+    let tween = null;
+    let onEnter = null;
+    let onLeave = null;
+
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        if (reverse) gsap.set(track, { xPercent: -50 });
+        tween = gsap.to(track, {
+          xPercent: reverse ? 0 : -50,
+          duration: reverse ? 65 : 52,
+          repeat: -1,
+          ease: 'none',
+        });
+
+        onEnter = () => gsap.to(tween, { timeScale: 0.22, duration: 0.4, ease: 'power2.out' });
+        onLeave = () => gsap.to(tween, { timeScale: 1, duration: 0.5, ease: 'power2.out' });
+        container.addEventListener('mouseenter', onEnter);
+        container.addEventListener('mouseleave', onLeave);
+      });
+    }, container);
+
+    return () => {
+      if (container && onEnter) container.removeEventListener('mouseenter', onEnter);
+      if (container && onLeave) container.removeEventListener('mouseleave', onLeave);
+      ctx.revert();
+      mm.revert();
+    };
+  }, [reverse]);
+
+  return (
+    <div ref={containerRef} className="gr-pause relative overflow-hidden py-5">
+      <div ref={trackRef} className="w-max flex gap-6 pl-6 will-change-transform">
+        {doubled.map((rev, i) => (
+          <ReviewCard key={`${rev.id}-${i}`} review={rev} index={(i % items.length) + offset} />
+        ))}
       </div>
     </div>
   );
 }
 
 export default function GuestReviewsSection() {
-  return (
-    <section className="relative bg-[#FAF6F0] dark:bg-[#14110E] text-[#2A1F17] dark:text-[#F3EEE0] py-20 sm:py-28 overflow-hidden font-serif transition-colors duration-500 border-t border-[#C5A880]/20">
-      
-      {/* Indian Heritage Art: Palace Jaali, Lotus Mandala & Arch Motifs */}
-      <IndianArtBackground variant="full" opacity="opacity-[0.055] dark:opacity-[0.08]" showMandala={true} />
-      
-      <RoyalBackgroundCurves />
+  const sectionRef = useRef(null);
+  useGsapPage(sectionRef);
 
+  return (
+    <section
+      ref={sectionRef}
+      className="relative py-16 sm:py-24 overflow-hidden"
+      style={{ background: ESPRESSO, color: CREAM, fontFamily: FONT_BODY }}
+    >
       <style>{`
-        @keyframes marqueeTrack {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee-single {
-          display: flex;
-          width: max-content;
-          animation: marqueeTrack 45s linear infinite;
-        }
-        .pause-on-hover:hover .animate-marquee-single {
-          animation-play-state: paused;
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,400;1,500&family=Yellowtail&display=swap');
+
+        .gr-card { transform: rotate(var(--tilt)); transition: transform .3s ease; }
+        .gr-card:hover { transform: rotate(0deg) translateY(-6px); }
+
+        @media (prefers-reduced-motion: reduce) {
+          .gr-pause { overflow-x: auto; }
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 mb-12 sm:mb-14 relative z-10">
-        <div className="text-center max-w-3xl mx-auto space-y-3 font-sans">
-          <ScrollReveal direction="up">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] font-serif font-normal text-[#2A1F17] dark:text-[#F3EEE0] tracking-[0.14em] uppercase">
-              ROYAL TESTIMONIALS
-            </h2>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={100}>
-            <RoyalOrnamentDivider color="#C5A880" />
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={150}>
-            <p className="text-xs sm:text-sm md:text-[15px] text-[#6E5D4F] dark:text-[#B8A89A] leading-relaxed font-serif font-light max-w-2xl mx-auto">
-              Read how our guests, families, and corporate patrons experienced our warm hospitality and serene sanctuaries across India.
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+        {/* Left-aligned split header */}
+        <div data-reveal className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+          <div>
+            <p
+              className="text-2xl sm:text-3xl -mb-1"
+              style={{ fontFamily: FONT_SCRIPT, color: ORANGE }}
+            >
+              Serenity &amp; Bliss
             </p>
-          </ScrollReveal>
+            <h2
+              className="italic text-4xl sm:text-5xl lg:text-6xl leading-[1.05]"
+              style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+            >
+              Making memories
+              <br />
+              special, together
+            </h2>
+          </div>
+
+          <div className="lg:pb-2">
+            <p className="text-sm sm:text-[15px] leading-relaxed opacity-80 max-w-md">
+              Families, teams and solo travellers share what their stays with us
+              felt like, from Himalayan chalets to beach resorts.
+            </p>
+            <div className="mt-5 flex items-center gap-3">
+              <span
+                data-count="5.0"
+                className="italic text-4xl leading-none"
+                style={{ fontFamily: FONT_DISPLAY, color: '#FFD966' }}
+              >
+                5.0
+              </span>
+              <div>
+                <div className="flex gap-0.5" style={{ color: '#FFD966' }}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current stroke-none" />
+                  ))}
+                </div>
+                <span className="text-xs opacity-75">
+                  Average across {ALL_REVIEWS.length} guest reviews
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <div
+          data-underline
+          className="mt-10 h-px w-full"
+          style={{ background: `${CREAM}33` }}
+        />
       </div>
 
-      {/* Infinite Review Slider */}
-      <div className="relative w-full overflow-hidden pause-on-hover py-4">
-        {/* Left & Right Gradient Shadows for seamless edge fade */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#FAF6F0] dark:from-[#14110E] to-transparent z-20" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#FAF6F0] dark:from-[#14110E] to-transparent z-20" />
+      {/* Single row of tilted review cards */}
+      <div className="relative mt-6">
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-28 z-10"
+          style={{ background: `linear-gradient(to right, ${ESPRESSO}, transparent)` }}
+        />
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-28 z-10"
+          style={{ background: `linear-gradient(to left, ${ESPRESSO}, transparent)` }}
+        />
 
-        <div className="animate-marquee-single flex gap-5 sm:gap-6 pl-4">
-          {[...ALL_REVIEWS, ...ALL_REVIEWS].map((rev, index) => (
-            <ReviewCard key={`${rev.id}-${index}`} review={rev} />
-          ))}
-        </div>
+        <MarqueeRow items={ALL_REVIEWS} />
       </div>
 
-      {/* Bottom Jaali Border */}
-      <div className="absolute bottom-0 left-0 right-0">
-        <IndianJaaliBorder />
-      </div>
+      {/* Deeper brown footer strip to close the section */}
+      <div className="h-1 w-full mt-4" style={{ background: ESPRESSO_DEEP }} />
     </section>
   );
 }

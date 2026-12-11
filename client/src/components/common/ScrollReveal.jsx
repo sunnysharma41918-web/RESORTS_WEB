@@ -1,108 +1,99 @@
-import React, { useEffect, useRef, useState } from 'react';
+// GSAP ScrollTrigger-powered reveal wrapper with reduced-motion support.
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { GSAP_CONFIG } from '../../utils/gsapAnimations';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function ScrollReveal({
   children,
   className = '',
   direction = 'up',
   delay = 0,
-  duration = 500,
-  threshold = 0.05,
+  duration = GSAP_CONFIG.REVEAL_DURATION,
 }) {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isDone, setIsDone] = useState(false);
   const domRef = useRef(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      setIsVisible(true);
-      setIsDone(true);
-      return;
-    }
+    const el = domRef.current;
+    if (!el) return;
 
-    const isMobile = window.innerWidth < 768;
-    const effectiveMargin = isMobile ? '80px 0px 0px 0px' : '0px 0px -20px 0px';
-    const effectiveThreshold = isMobile ? 0.01 : threshold;
+    // Normalize ms props (e.g. delay={100}, duration={500}) to seconds
+    const normalizedDelay = delay > 10 ? delay / 1000 : delay;
+    const normalizedDuration = duration > 10 ? Math.max(0.6, Math.min(1.1, duration / 1000)) : duration;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            if (domRef.current) {
-              observer.unobserve(domRef.current);
-            }
-          }
-        });
-      },
-      { threshold: effectiveThreshold, rootMargin: effectiveMargin }
-    );
-
-    const currentRef = domRef.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
+    const getFromVars = () => {
+      switch (direction) {
+        case 'down':
+          return { y: -40, opacity: 0 };
+        case 'left':
+          return { x: 40, opacity: 0 };
+        case 'right':
+          return { x: -40, opacity: 0 };
+        case 'scale':
+          return { scale: 0.94, opacity: 0 };
+        case 'clip':
+          return { scale: 1.06, opacity: 0 };
+        case 'up':
+        default:
+          return { y: 40, opacity: 0 };
       }
     };
-  }, [threshold]);
 
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-  const effectiveDelay = isMobile ? Math.min(delay, 80) : delay;
-  const effectiveDuration = isMobile ? Math.min(duration, 350) : duration;
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.fromTo(
+          el,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.6,
+            ease: 'power2.out',
+            clearProps: 'opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+      });
 
-  useEffect(() => {
-    if (isVisible && !isDone) {
-      const timer = setTimeout(() => {
-        setIsDone(true);
-      }, effectiveDelay + effectiveDuration + 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isVisible, isDone, effectiveDelay, effectiveDuration]);
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          el,
+          getFromVars(),
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: normalizedDuration,
+            delay: normalizedDelay,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        );
+      });
+    }, el);
 
-  const getInitialTransform = () => {
-    switch (direction) {
-      case 'up':
-        return 'translate3d(0, 16px, 0)';
-      case 'down':
-        return 'translate3d(0, -16px, 0)';
-      case 'left':
-        return 'translate3d(16px, 0, 0)';
-      case 'right':
-        return 'translate3d(-16px, 0, 0)';
-      case 'scale':
-        return 'scale(0.98)';
-      case 'clip':
-        return 'scale(1.02)';
-      default:
-        return 'translate3d(0, 16px, 0)';
-    }
-  };
-
-  const isClip = direction === 'clip';
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, [direction, delay, duration]);
 
   return (
-    <div
-      ref={domRef}
-      className={className}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translate3d(0, 0, 0) scale(1)' : getInitialTransform(),
-        clipPath: isClip
-          ? isVisible
-            ? 'inset(0% 0% 0% 0%)'
-            : 'inset(4% 4% 4% 4%)'
-          : undefined,
-        transitionProperty: isDone ? 'none' : 'opacity, transform, clip-path',
-        transitionDuration: `${effectiveDuration}ms`,
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        transitionDelay: `${effectiveDelay}ms`,
-        willChange: isVisible && !isDone ? 'opacity, transform' : 'auto',
-      }}
-    >
+    <div ref={domRef} className={className}>
       {children}
     </div>
   );

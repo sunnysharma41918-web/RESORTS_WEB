@@ -1,175 +1,197 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Check
-} from 'lucide-react';
+import { Check, ArrowUpRight } from 'lucide-react';
 import ScrollReveal from '../../../components/common/ScrollReveal';
-import { RoyalOrnamentDivider, IndianJaaliBorder } from '../../../components/common/RoyalOrnamentDivider';
-import IndianArtBackground from '../../../components/common/IndianArtBackground';
+import Flora from '../../../components/common/Flora';
+import { useGsapPage } from '../../../hooks/useGsapAnimations';
 
-export default function ResortStory({
-  videoSrc = '/videos/company-promo.mp4',
-  fallbackVideoSrc = 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-resort-with-swimming-pool-42562-large.mp4',
-  videoPoster = 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80'
-}) {
-  const [currentSrc, setCurrentSrc] = useState(videoSrc);
-  const videoRef = useRef(null);
+/*
+  FONTS (same as hero, add once globally):
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  Tailwind: fontFamily: { cormorant: ['"Cormorant Garamond"', 'Georgia', 'serif'] }
+
+  LAYOUT
+  1. Cream header row  (script label + big serif title + intro, divider line)
+  2. Espresso band     (message + hiker cut-out + 3 colored stat cards)
+  3. Cream footer row  (3 columns: story | highlights | actions)
+*/
+
+const STATS = [
+  { tag: 'Hospitality', value: '5-Star', note: 'Rated', bg: 'bg-[#b9e36a]', rotate: 'lg:-rotate-2' },
+  { tag: 'Destinations', value: '30+', note: 'Pan-India', bg: 'bg-[#f08a4b]', rotate: 'lg:rotate-2' },
+  { tag: 'Happy Guests', value: '50,000+', note: 'And counting', bg: 'bg-[#f6c945]', rotate: 'lg:-rotate-1' },
+];
+
+const HIGHLIGHTS = [
+  'Trusted Hospitality Brand',
+  '24/7 Dedicated Concierge',
+  'Holiday Memberships',
+  'Bespoke Travel Circuits',
+];
+
+const script = { fontFamily: "'Caveat', cursive" };
+
+// Put the PNG at /public/images/hiker-woman.png
+const HIKER_IMAGE = '/images/hiker-woman.png';
+
+export default function ResortStory() {
+  const sectionRef = useRef(null);
+  useGsapPage(sectionRef);
 
   return (
-    <section className="relative bg-[#FAF6ED] dark:bg-[#0D0A07] text-[#241A12] dark:text-[#F5EFE6] py-20 sm:py-28 px-4 sm:px-8 lg:px-14 overflow-hidden transition-colors duration-500 font-sans border-t border-[#B38738]/20 dark:border-[#B38738]/30">
-      
-      {/* Indian Royal Palace Art & Jaali Lattice */}
-      <IndianArtBackground variant="full" opacity="opacity-[0.045] dark:opacity-[0.065]" />
-
-      <div className="max-w-7xl mx-auto relative z-10 space-y-12">
-        
-        {/* Royal Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <ScrollReveal direction="up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#B38738]/10 dark:bg-[#B38738]/20 border border-[#B38738]/30 text-[#B38738] dark:text-[#E8C97E] text-[11px] sm:text-xs font-cinzel font-bold uppercase tracking-[0.22em] mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B38738] dark:bg-[#E8C97E]" />
-              <span>THE HERITAGE OF COUNTRY HOLIDAYS</span>
+    <section
+      ref={sectionRef}
+      aria-label="Our story"
+      className="bg-[#f6ecd9] text-[#3b2a26] font-sans px-2.5 sm:px-4 py-12 sm:py-20"
+    >
+      <div className="max-w-7xl mx-auto">
+        {/* 1. Header row */}
+        <ScrollReveal direction="up">
+          <div className="px-2 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-8">
+              <p className="text-2xl sm:text-3xl text-[#d97736] mb-1" style={script}>
+                The heritage of country holidays
+              </p>
+              <h2 className="font-cormorant font-semibold text-4xl sm:text-6xl lg:text-[4.5rem] leading-[0.98] uppercase tracking-[0.01em]">
+                Crafting living
+                <span className="block italic font-medium normal-case">sanctuaries across India</span>
+              </h2>
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-marcellus font-bold text-[#241A12] dark:text-[#F5EFE6] tracking-[0.02em] leading-tight">
-              Crafting Living Architectural Sanctuaries Across India
-            </h2>
-          </ScrollReveal>
-
-          {/* Royal Ornamental Spearhead Divider */}
-          <ScrollReveal direction="up" delay={100}>
-            <RoyalOrnamentDivider color="#B38738" />
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={150}>
-            <p className="text-xs sm:text-sm md:text-[15px] text-[#635142] dark:text-[#BFB0A2] leading-relaxed font-sans font-light max-w-2xl mx-auto">
-              Founded on the belief that true luxury is not excess, but stillness, proportion, and immersive natural beauty. Experience world-class hospitality tailored to your rhythm.
+            <p className="lg:col-span-4 text-sm text-[#6b574d] leading-relaxed font-light lg:pb-2">
+              True luxury is not excess, but stillness, proportion and immersive natural beauty.
+              Hospitality tailored to your rhythm.
             </p>
-          </ScrollReveal>
-        </div>
+          </div>
+          <div data-underline className="mt-8 mx-2 sm:mx-6 h-px bg-[#3b2a26]/25" />
+        </ScrollReveal>
 
-        {/* Content Composition: Left (About the Company) & Right (Experience Film) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          
-          {/* Left Column: About the Company (Exact Reference Layout) */}
-          <div className="lg:col-span-5 space-y-6">
-            <ScrollReveal direction="up" delay={200}>
-              <div className="space-y-6">
-                
-                {/* Eyebrow & Title */}
-                <div className="space-y-2">
-                  <span className="text-[12px] sm:text-[13px] font-cinzel uppercase tracking-[0.25em] text-[#B38738] dark:text-[#E8C97E] font-bold block">
-                    ABOUT OUR COMPANY
-                  </span>
-                  <h3 className="text-3xl sm:text-4xl lg:text-[40px] font-marcellus font-bold text-[#241A12] dark:text-[#F5EFE6] tracking-[0.02em] leading-tight">
-                    Country Holidays
-                  </h3>
-                </div>
+        {/* 2. Espresso band: hiker cut-out pops out of the top edge */}
+        <ScrollReveal direction="up" delay={100}>
+          <div className="relative mt-10 lg:mt-44">
+            {/* Dark rounded background + decorative discs (clipped) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-[22px] sm:rounded-[32px] bg-[#3b2a26] overflow-hidden"
+            >
+              <div className="hidden lg:block absolute left-1/2 -translate-x-1/2 -bottom-24 w-[520px] h-[520px] rounded-full bg-[#4a342e]" />
+              <div className="hidden lg:block absolute left-1/2 -translate-x-1/2 -bottom-44 w-[780px] h-[780px] rounded-full border border-[#f6ecd9]/15" />
+              <Flora
+                type="sunflower"
+                className="absolute -top-10 -right-10 sm:-top-14 sm:-right-14 w-24 sm:w-36 lg:w-44 rotate-[15deg] opacity-100"
+              />
+            </div>
 
-                {/* Company Story Description */}
-                <p className="text-xs sm:text-sm text-[#635142] dark:text-[#BFB0A2] leading-relaxed font-sans font-light">
-                  Country Holidays Hotels & Resorts was created with a vision to make luxury holidays comfortable, memorable, and accessible. We curate living architectural sanctuaries and bespoke holiday memberships across India.
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 px-5 sm:px-10 lg:px-14 text-[#f6ecd9]">
+              {/* Left: message */}
+              <div className="order-1 lg:col-span-4 pt-10 sm:pt-12 lg:py-14 space-y-5 lg:self-center">
+                <p className="text-2xl sm:text-3xl text-[#f08a4b]" style={script}>
+                  Making memories special
                 </p>
-
-                {/* Highlight Table / Card (Company Metrics) */}
-                <div className="rounded-2xl border border-[#B38738]/30 dark:border-[#B38738]/40 bg-[#F8F4EC]/95 dark:bg-[#140F0A]/95 backdrop-blur-sm overflow-hidden text-center shadow-sm">
-                  {/* Header Row */}
-                  <div className="grid grid-cols-3 py-3 px-4 text-xs sm:text-sm font-sans font-semibold text-[#635142] dark:text-[#BFB0A2] border-b border-[#B38738]/25 dark:border-[#B38738]/35">
-                    <div>Hospitality</div>
-                    <div>Destinations</div>
-                    <div>Happy Guests</div>
-                  </div>
-                  {/* Value Row */}
-                  <div className="grid grid-cols-3 py-3.5 px-4 items-center">
-                    <div className="text-xs sm:text-sm font-bold text-[#B38738] dark:text-[#E8C97E] font-cinzel">
-                      5-Star Rated
-                    </div>
-                    <div className="text-sm sm:text-base font-marcellus font-bold text-[#241A12] dark:text-[#F5EFE6]">
-                      30+ Pan-India
-                    </div>
-                    <div className="text-sm sm:text-base font-marcellus font-bold text-[#241A12] dark:text-[#F5EFE6]">
-                      50,000+
-                    </div>
-                  </div>
-                </div>
-
-                {/* Company Highlights Checklist (2 columns) */}
-                <div className="grid grid-cols-2 gap-y-3 gap-x-4 text-xs sm:text-[13px] text-[#4A3E36] dark:text-[#D1C7BD] font-sans">
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E] shrink-0 stroke-[2]" />
-                    <span>Trusted Hospitality Brand</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E] shrink-0 stroke-[2]" />
-                    <span>24/7 Dedicated Concierge</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E] shrink-0 stroke-[2]" />
-                    <span>Holiday Memberships</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#B38738] dark:text-[#E8C97E] shrink-0 stroke-[2]" />
-                    <span>Bespoke Travel Circuits</span>
-                  </div>
-                </div>
-
-                {/* Bottom Action Buttons (Matching Reference) */}
-                <div className="pt-2 flex items-center gap-5 sm:gap-6">
-                  <Link
-                    to="/about"
-                    className="inline-flex items-center justify-center px-7 py-3 rounded-xl bg-gradient-to-r from-[#8F661E] via-[#B38738] to-[#805915] hover:from-[#A87B2A] hover:to-[#966819] text-white font-cinzel font-bold text-xs uppercase tracking-widest transition-all shadow-[0_4px_16px_rgba(179,135,56,0.3)] cursor-pointer active:scale-95"
-                  >
-                    READ OUR STORY
-                  </Link>
-
-                  <Link
-                    to="/resorts"
-                    className="text-xs sm:text-[13px] font-cinzel uppercase tracking-[0.2em] text-[#B38738] dark:text-[#E8C97E] hover:underline font-bold inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    EXPLORE DESTINATIONS →
-                  </Link>
-                </div>
-
+                <h3 className="font-cormorant font-semibold text-4xl sm:text-5xl leading-[1.02]">
+                  Every trail leads to <span className="italic font-medium">stillness</span>
+                </h3>
+                <p className="text-sm text-[#f6ecd9]/70 font-light leading-relaxed max-w-sm">
+                  Wake up to mountain air, slow mornings and sanctuaries built around you. Pack
+                  light, we handle the rest.
+                </p>
+                <Link
+                  to="/resorts"
+                  data-magnetic
+                  className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#f6ecd9] text-[#3b2a26] text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <span>Plan your escape</span>
+                  <span className="w-8 h-8 rounded-full bg-[#3b2a26] text-[#f6ecd9] flex items-center justify-center">
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </Link>
               </div>
-            </ScrollReveal>
-          </div>
 
-          {/* Right Column: Promotional Video / Suite Showcase */}
-          <div className="lg:col-span-7 relative">
-            <ScrollReveal direction="clip" delay={250}>
-              <div className="relative rounded-2xl sm:rounded-3xl border-2 border-[#B38738]/50 p-2 sm:p-2.5 bg-gradient-to-br from-[#FAF6ED]/80 via-white/50 to-[#FAF6ED]/80 dark:from-[#1A130D]/80 dark:via-[#140F0A] dark:to-[#0D0A07]/80 shadow-[0_12px_36px_rgba(0,0,0,0.25)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group overflow-hidden">
-                
-                {/* Media Container - Pure Clean Video Only */}
-                <div className="relative rounded-xl sm:rounded-2xl overflow-hidden aspect-[16/10] bg-[#0D0A07] border border-[#B38738]/30">
-                  <video
-                    ref={videoRef}
-                    src={currentSrc}
-                    poster={videoPoster}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover"
-                    onError={() => {
-                      if (currentSrc !== fallbackVideoSrc) {
-                        setCurrentSrc(fallbackVideoSrc);
-                      }
-                    }}
-                  />
-                </div>
-
+              {/* Right: stat cards */}
+              <div data-reveal-grid className="order-2 lg:order-3 lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2.5 sm:gap-4 lg:py-14 lg:self-center">
+                {STATS.map((s) => (
+                  <div
+                    key={s.tag}
+                    data-card-lift
+                    className={`${s.bg} ${s.rotate} text-[#3b2a26] rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-transform duration-300 hover:rotate-0`}
+                  >
+                    <span className="inline-block text-[9px] sm:text-[10px] uppercase tracking-wider bg-white/60 rounded-full px-2 py-0.5 font-semibold">
+                      {s.tag}
+                    </span>
+                    <div className="flex items-end justify-between mt-3 gap-2">
+                      <p data-count={s.value} className="font-cormorant font-semibold text-xl sm:text-4xl leading-none">
+                        {s.value}
+                      </p>
+                      <p className="hidden sm:block text-xl" style={script}>
+                        {s.note}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
-            </ScrollReveal>
+
+              {/* Center: hiker cut-out, bottom-aligned with the band, rising above its top edge on desktop */}
+              <div className="order-3 lg:order-2 lg:col-span-4 flex justify-center items-end">
+                <img
+                  src={HIKER_IMAGE}
+                  alt="Hiker with a mustard backpack looking out over the view"
+                  className="w-[78%] max-w-[340px] sm:max-w-[380px] lg:max-w-none lg:w-full h-auto lg:-mt-40 drop-shadow-[0_24px_28px_rgba(0,0,0,0.35)] select-none"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
           </div>
+        </ScrollReveal>
 
-        </div>
+        {/* 3. Footer row: three columns */}
+        <ScrollReveal direction="up" delay={150}>
+          <div className="mt-12 px-2 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
+            <div className="space-y-3">
+              <span className="text-[11px] uppercase tracking-[0.28em] font-semibold text-[#3b2a26]/70">
+                About our company
+              </span>
+              <h3 className="font-cormorant font-semibold text-3xl sm:text-4xl leading-tight">
+                Country <span className="italic font-medium">Holidays</span>
+              </h3>
+              <p className="text-sm text-[#6b574d] leading-relaxed font-light">
+                Country Holidays Hotels &amp; Resorts was created with a vision to make luxury
+                holidays comfortable, memorable and accessible. We curate living architectural
+                sanctuaries and bespoke holiday memberships across India.
+              </p>
+            </div>
 
-      </div>
+            <ul className="text-[13px] md:pt-7">
+              {HIGHLIGHTS.map((h) => (
+                <li
+                  key={h}
+                  className="flex items-center gap-2.5 py-3 border-b border-[#3b2a26]/20 first:border-t"
+                >
+                  <Check className="w-4 h-4 text-[#d97736] shrink-0 stroke-[2.2]" />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
 
-      {/* Bottom Jaali Border */}
-      <div className="absolute bottom-0 left-0 right-0">
-        <IndianJaaliBorder />
+            <div className="flex flex-col items-start gap-5 md:pt-7">
+              <Link
+                to="/about"
+                data-magnetic
+                className="group inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#3b2a26] hover:bg-[#241916] text-[#f6ecd9] text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+              >
+                <span>Read our story</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+              <Link
+                to="/resorts"
+                data-link-underline
+                className="text-xs uppercase tracking-[0.2em] font-semibold border-b border-[#3b2a26]/40 pb-0.5 hover:border-[#d97736] hover:text-[#d97736] transition-colors"
+              >
+                Explore destinations
+              </Link>
+            </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );
 }
-

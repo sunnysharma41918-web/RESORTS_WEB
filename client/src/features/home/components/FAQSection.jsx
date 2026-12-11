@@ -1,164 +1,171 @@
-import React, { useState } from 'react';
-import { Plus, Minus, HelpCircle, ArrowRight, MessageCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import ScrollReveal from '../../../components/common/ScrollReveal';
-import { RoyalOrnamentDivider } from '../../../components/common/RoyalOrnamentDivider';
-import IndianArtBackground from '../../../components/common/IndianArtBackground';
-import { getWhatsAppBookingUrl } from '../../../data/contact';
+import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import Flora from '../../../components/common/Flora';
+import { Plus, Minus } from 'lucide-react';
+import { useGsapPage } from '../../../hooks/useGsapAnimations';
+
+// Removed imports (not used in this design):
+// HelpCircle, ArrowRight, Link, getWhatsAppBookingUrl, ScrollReveal, RoyalOrnamentDivider, IndianArtBackground
+
+/* Design tokens (Havanza palette) */
+const CREAM = '#FBF1E1';
+const ESPRESSO = '#43322D';
+const ORANGE = '#E8651A';
+const CARD_COLORS = ['#A8E86B', '#FF9F5A', '#FFD966', '#6CCBF5'];
+
+// Put FAQ.png in your public/images folder
+const TRAVELER_IMG = '/images/FAQ.png';
+
+const FONT_DISPLAY = "'Playfair Display', Georgia, serif";
+const FONT_SCRIPT = "'Yellowtail', cursive";
+const FONT_BODY = "'DM Sans', system-ui, sans-serif";
 
 const FAQS = [
   {
-    q: 'How do I reserve a stay across your destinations?',
-    a: 'Reservations can be made directly through our website, or by connecting with our dedicated 24/7 Royal Concierge Desk via WhatsApp or telephone for bespoke itinerary assistance and tailored rates.',
+    q: 'How do I reserve a stay?',
+    a: 'Book on our website, or message our 24/7 concierge desk on WhatsApp or by phone for tailored rates and itineraries.',
   },
   {
-    q: 'What are the standard check-in and check-out timings?',
-    a: 'Standard check-in begins at 02:00 PM, and check-out is until 11:00 AM. Early check-in and extended late departures can be coordinated in advance based on availability.',
+    q: 'What are the check-in and check-out times?',
+    a: 'Check-in starts at 2:00 PM and check-out is by 11:00 AM. Early check-in and late check-out are possible on request, subject to availability.',
   },
   {
-    q: 'Is artisanal dining and breakfast included in reservations?',
-    a: 'Yes, our signature stays feature daily gourmet royal breakfast crafted with fresh regional ingredients. Multi-course meal plans and royal fine dining packages are available across all properties.',
+    q: 'Is breakfast included?',
+    a: 'Yes, our signature stays include a daily breakfast made with fresh regional ingredients. Meal plans and fine dining packages are available at every property.',
   },
   {
-    q: 'Do you arrange airport transfers and private sightseeing tours?',
-    a: 'Absolutely. We provide sanitized luxury chauffeur transfers from nearby airports and railway hubs, along with guided private heritage excursions, safari passes, and riverboat tours.',
+    q: 'Do you arrange transfers and tours?',
+    a: 'Yes. We offer chauffeur transfers from nearby airports and stations, plus private heritage tours, safaris and boat rides.',
   },
   {
-    q: 'What is your cancellation and date rescheduling policy?',
-    a: 'We offer flexible cancellation up to 72 hours prior to arrival with full refund eligibility or seamless date rescheduling throughout the operational season.',
+    q: 'What is the cancellation policy?',
+    a: 'Cancel up to 72 hours before arrival for a full refund, or move your dates to another day in the season.',
   },
   {
-    q: 'Can Country Holidays host destination weddings and corporate summits?',
-    a: 'Yes. Our properties feature grand pillarless banquet halls, scenic outdoor lawns, and executive boardrooms accommodating from 20 to 800 guests with complete event decor and catering management.',
+    q: 'Can you host weddings and events?',
+    a: 'Yes. Our banquet halls, lawns and boardrooms host 20 to 800 guests, with decor and catering handled by our team.',
   },
   {
-    q: 'Are private villas suitable for families and children?',
-    a: 'All our pool villas and royal suites are child-friendly, equipped with dedicated kids play zones, babysitting support on request, and custom culinary menus for young guests.',
+    q: 'Are the villas suitable for families?',
+    a: 'Yes. Pool villas and suites are child-friendly, with kids play zones, babysitting on request and menus for young guests.',
   },
   {
-    q: 'How can I plan a multi-destination circuit across North or South India?',
-    a: 'Our central estate director curates seamless multi-city circuits (such as Rajasthan Palaces, Himalayan Heights, or Kerala Backwaters) complete with inter-property transfers and dedicated concierge guidance.',
+    q: 'Can you plan a multi-city circuit?',
+    a: 'Yes. We build circuits such as Rajasthan Palaces, Himalayan Heights or Kerala Backwaters, with transfers between properties and concierge support.',
   },
 ];
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const sectionRef = useRef(null);
+  useGsapPage(sectionRef);
 
   return (
-    <section className="relative bg-[#FAF6F0] dark:bg-[#14110E] text-[#2A1F17] dark:text-[#F3EEE0] py-20 sm:py-28 px-4 sm:px-8 lg:px-14 overflow-hidden transition-colors duration-500 font-sans select-none border-t border-[#8F6B2E]/20">
-      
-      {/* Indian Heritage Art: Palace Jaali & Mandala Motifs */}
-      <IndianArtBackground variant="full" opacity="opacity-[0.045] dark:opacity-[0.07]" showMandala={true} />
-      
-      <div className="max-w-4xl mx-auto space-y-12 relative z-10">
+    <section
+      ref={sectionRef}
+      className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-14 overflow-hidden"
+      style={{ background: CREAM, color: ESPRESSO, fontFamily: FONT_BODY }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,400;1,500&family=Yellowtail&display=swap');
+      `}</style>
 
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3.5">
-          <ScrollReveal direction="up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#8F6B2E]/10 dark:bg-[#8F6B2E]/20 border border-[#8F6B2E]/30 text-[#8F6B2E] dark:text-[#D4AF37] text-[11px] sm:text-xs font-serif font-bold uppercase tracking-[0.18em]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8F6B2E] dark:bg-[#D4AF37]" />
-              <span>FREQUENTLY ASKED QUESTIONS</span>
-            </div>
-          </ScrollReveal>
+      <Flora
+        type="leaf"
+        className="absolute -bottom-6 -left-6 sm:-bottom-8 sm:-left-8 w-24 sm:w-32 lg:w-40 -rotate-[18deg] opacity-50"
+      />
 
-          <ScrollReveal direction="up" delay={50}>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-serif font-normal text-[#2A1F17] dark:text-[#F3EEE0] tracking-wide uppercase">
-              EVERYTHING YOU NEED TO KNOW
-            </h2>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={100}>
-            <RoyalOrnamentDivider color="#8F6B2E" />
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={150}>
-            <p className="text-xs sm:text-sm md:text-[15px] text-[#6E5D4F] dark:text-[#B8A89A] leading-relaxed font-serif font-light max-w-2xl mx-auto">
-              Clear and transparent guidance to ensure your arrival, dining, and luxury retreat experience across India is completely effortless.
-            </p>
-          </ScrollReveal>
+      <div className="relative z-10 max-w-7xl mx-auto grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,9fr)_minmax(0,13fr)] items-center">
+        {/* ----------------------------------------------------------- */}
+        {/* LEFT: traveler PNG aligned with the FAQ list (sticky)       */}
+        {/* ----------------------------------------------------------- */}
+        <div data-reveal className="lg:sticky lg:top-24 flex justify-center">
+          <figure data-image-reveal className="relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[440px] overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute left-[18%] right-[6%] top-[16%] bottom-0 rounded-t-[999px]"
+              style={{ background: CARD_COLORS[3] }}
+            />
+            <img
+              src={TRAVELER_IMG}
+              alt="Smiling traveler with a backpack and camera, pointing toward the questions"
+              loading="lazy"
+              className="relative block w-full h-auto"
+            />
+          </figure>
         </div>
 
-        {/* Accordion List */}
-        <div className="space-y-3.5 pt-2">
+        {/* ----------------------------------------------------------- */}
+        {/* RIGHT: hairline accordion                                    */}
+        {/* ----------------------------------------------------------- */}
+        <div data-reveal className="border-t" style={{ borderColor: `${ESPRESSO}55` }}>
           {FAQS.map((faq, idx) => {
             const isOpen = idx === openIndex;
+            const accent = CARD_COLORS[idx % CARD_COLORS.length];
+            const panelId = `faq-panel-${idx}`;
+            const buttonId = `faq-button-${idx}`;
+
             return (
-              <ScrollReveal key={faq.q} direction="up" delay={idx * 40}>
-                <div
-                  className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
-                    isOpen
-                      ? 'bg-[#F6F1EB] dark:bg-[#1A1612] border-[#8F6B2E]/50 dark:border-[#D4AF37]/50 shadow-sm'
-                      : 'bg-white dark:bg-[#14110E] border-[#8F6B2E]/20 dark:border-[#8F6B2E]/25 hover:border-[#8F6B2E]/40'
-                  }`}
-                >
+              <div
+                key={faq.q}
+                className="border-b transition-colors"
+                style={{
+                  borderColor: `${ESPRESSO}55`,
+                  background: isOpen ? `${accent}33` : 'transparent',
+                }}
+              >
+                <h3>
                   <button
+                    id={buttonId}
                     type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    className="group w-full px-1 sm:px-4 py-4 text-left flex items-center justify-between gap-5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                    style={{ outlineColor: ORANGE }}
                   >
-                    <span className="font-serif text-base sm:text-lg font-normal text-[#2A1F17] dark:text-[#F3EEE0] leading-snug">
+                    <span
+                      className="italic text-lg sm:text-xl leading-snug transition-transform duration-300 group-hover:translate-x-1"
+                      style={{ fontFamily: FONT_DISPLAY }}
+                    >
                       {faq.q}
                     </span>
-                    <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                        isOpen
-                          ? 'bg-[#8F6B2E] text-white dark:bg-[#D4AF37] dark:text-[#14110E] rotate-180'
-                          : 'bg-[#EFE8DC] dark:bg-[#251E18] text-[#8F6B2E] dark:text-[#D4AF37]'
-                      }`}
+                    <span
+                      className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors"
+                      style={{
+                        borderColor: ESPRESSO,
+                        background: isOpen ? ESPRESSO : 'transparent',
+                        color: isOpen ? CREAM : ESPRESSO,
+                      }}
                     >
                       {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    </div>
+                    </span>
                   </button>
+                </h3>
 
+                <AnimatePresence initial={false}>
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-[#6E5D4F] dark:text-[#B8A89A] font-serif leading-relaxed border-t border-[#8F6B2E]/15 dark:border-[#8F6B2E]/20">
-                      {faq.a}
-                    </div>
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-1 sm:px-4 pb-5 pr-14 sm:pr-20 text-sm leading-relaxed max-w-xl">
+                        {faq.a}
+                      </p>
+                    </motion.div>
                   )}
-                </div>
-              </ScrollReveal>
+                </AnimatePresence>
+              </div>
             );
           })}
         </div>
-
-        {/* Concierge Help Callout */}
-        <ScrollReveal direction="up" delay={150}>
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#F6F1EB] dark:bg-[#1A1612] border border-[#8F6B2E]/25 dark:border-[#8F6B2E]/35 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[#EFE8DC] dark:bg-[#251E18] text-[#8F6B2E] dark:text-[#D4AF37] flex items-center justify-center shrink-0">
-                <HelpCircle className="w-5 h-5" />
-              </div>
-              <div className="space-y-0.5">
-                <h4 className="text-sm sm:text-base font-serif font-bold text-[#2A1F17] dark:text-[#F3EEE0]">
-                  Have a Bespoke Request or Custom Itinerary?
-                </h4>
-                <p className="text-xs text-[#6E5D4F] dark:text-[#B8A89A] font-serif">
-                  Our central concierge desk is available 24/7 to assist with your personalized stay.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
-              <Link
-                to="/contact"
-                className="px-5 py-2.5 rounded-lg bg-[#8F6B2E] hover:bg-[#725421] text-white font-serif font-bold text-xs uppercase tracking-wider transition-all inline-flex items-center gap-2 shadow-sm"
-              >
-                <span>Inquire Desk</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <a
-                href={getWhatsAppBookingUrl('Hello, I have an inquiry regarding Country Holidays Resorts.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-lg bg-transparent border border-[#8F6B2E]/40 text-[#2A1F17] dark:text-[#F3EEE0] hover:border-[#8F6B2E] font-serif text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-1.5"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-[#8F6B2E] dark:text-[#D4AF37]" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </ScrollReveal>
-
       </div>
     </section>
   );

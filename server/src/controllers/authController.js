@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const User = require('../models/User');
+const { readDB, writeDB, isMongoReady } = require('../data/localStore');
 
 const generateToken = (id) => {
   if (!process.env.JWT_SECRET) {
@@ -25,14 +26,32 @@ const loginAdmin = async (req, res, next) => {
       });
     }
 
-    if (mongoose.connection.readyState !== 1) {
-      return res.status(503).json({
-        success: false,
-        message: 'Database is not connected. Please verify MONGODB_URI and network access.',
+    const searchKey = String(email).trim().toLowerCase();
+
+    if (!isMongoReady()) {
+      const db = readDB();
+      const localUser = db.users.find((u) => u.email.toLowerCase() === searchKey);
+      if (!localUser || localUser.password !== password) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid credentials. Please verify your Administrator ID and Password.',
+        });
+      }
+      localUser.lastLogin = new Date().toISOString();
+      writeDB(db);
+      const token = generateToken(localUser._id);
+      return res.status(200).json({
+        success: true,
+        token,
+        user: {
+          id: localUser._id,
+          name: localUser.name,
+          email: localUser.email,
+          role: localUser.role,
+        },
       });
     }
 
-    const searchKey = String(email).trim().toLowerCase();
     const user = await User.findOne({ email: searchKey }).select('+password');
 
     if (!user || !(await user.matchPassword(password))) {
@@ -67,6 +86,12 @@ const loginAdmin = async (req, res, next) => {
 // @access  Private
 const getMe = async (req, res, next) => {
   try {
+    if (!isMongoReady()) {
+      return res.status(200).json({
+        success: true,
+        user: req.user,
+      });
+    }
     const user = await User.findById(req.user.id);
     res.status(200).json({
       success: true,

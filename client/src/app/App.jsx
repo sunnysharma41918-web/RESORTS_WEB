@@ -7,7 +7,6 @@ import ScrollProgress from '../components/common/ScrollProgress';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import PageTransition from '../components/layout/PageTransition';
 import Lightbox from '../components/common/Lightbox';
-import Loader from '../components/common/Loader';
 import AdminLayout from '../components/admin/AdminLayout';
 import AdminAuthGuard from '../components/admin/AdminAuthGuard';
 import CustomCursor from '../components/common/CustomCursor';
@@ -16,6 +15,7 @@ import { PUBLIC_ROUTES, ADMIN_ROUTES, AdminLogin } from './routes';
 export default function App() {
   const [loadingComplete, setLoadingComplete] = useState(false);
   const location = useLocation();
+  const isLandingPage = location.pathname === '/';
   const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname === '/login';
 
   if (isAdminRoute) {
@@ -44,7 +44,12 @@ export default function App() {
   return (
     <div className="relative min-h-screen dark:bg-[#1C1C1C] bg-[#FAFDF2] dark:text-white text-[#0E0E0E] flex flex-col justify-between selection:bg-brand-orange selection:text-white transition-colors duration-300">
       <CustomCursor />
-      {!loadingComplete && <Preloader onComplete={() => setLoadingComplete(true)} />}
+      {isLandingPage && !loadingComplete && (
+        <Preloader
+          onExitStart={() => window.dispatchEvent(new CustomEvent('ch:preloader-exit'))}
+          onComplete={() => setLoadingComplete(true)}
+        />
+      )}
 
       <ScrollProgress />
       <ScrollToTop />
@@ -52,13 +57,7 @@ export default function App() {
 
       <main className="flex-1 w-full">
         <PageTransition>
-          <Suspense
-            fallback={
-              <div className="min-h-screen flex items-center justify-center bg-luxury-black">
-                <Loader text="WELCOME TO COUNTRY HOLIDAYS HOTELS & RESORTS" />
-              </div>
-            }
-          >
+          <Suspense fallback={<div className="min-h-screen bg-[#f6ecd9]" />}>
             <Routes>
               {PUBLIC_ROUTES.map(({ path, component: Component }) => (
                 <Route key={path} path={path} element={<Component />} />

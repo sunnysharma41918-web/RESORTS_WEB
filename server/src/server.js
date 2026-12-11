@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const mongoose = require('mongoose');
 
 // Load environment variables
 dotenv.config({ path: path.join(__dirname, '../.env') });
@@ -19,6 +20,8 @@ const accommodationRoutes = require('./routes/accommodationRoutes');
 const offerRoutes = require('./routes/offerRoutes');
 const galleryRoutes = require('./routes/galleryRoutes');
 const settingRoutes = require('./routes/settingRoutes');
+const chatRoutes = require('./routes/chatRoutes');
+const knowledgeBaseRoutes = require('./routes/knowledgeBaseRoutes');
 
 const app = express();
 
@@ -39,8 +42,10 @@ const defaultAllowedOrigins = [
   'http://countryholidaysresorts.com',
   'http://www.countryholidaysresorts.com',
   'http://localhost:3000',
+  'http://localhost:3001',
   'http://localhost:5173',
   'http://127.0.0.1:3000',
+  'http://127.0.0.1:3001',
   'http://127.0.0.1:5173',
   ...envOrigins,
 ];
@@ -99,6 +104,17 @@ app.use((req, res, next) => {
   next();
 });
 
+// Fail fast on DB-backed API routes when MongoDB is disconnected (prevents 10s buffering timeouts)
+const requireDB = (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is not connected. Set a valid MONGODB_URI in server/.env.',
+    });
+  }
+  next();
+};
+
 // API Routes Mounting (v1 & legacy aliases)
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/auth', authRoutes);
@@ -118,6 +134,12 @@ app.use('/api/gallery', galleryRoutes);
 app.use('/api/v1/settings', settingRoutes);
 app.use('/api/settings', settingRoutes);
 
+app.use('/api/v1/chat', chatRoutes);
+app.use('/api/chat', chatRoutes);
+
+app.use('/api/v1/knowledge-base', requireDB, knowledgeBaseRoutes);
+app.use('/api/knowledge-base', requireDB, knowledgeBaseRoutes);
+
 // Error Handling Middleware
 app.use(notFound);
 app.use(errorHandler);
@@ -126,11 +148,6 @@ const PORT = process.env.PORT || 5000;
 
 // Start Server and Connect Database
 const startServer = async () => {
-  const conn = await connectDB();
-  if (conn) {
-    await seedDefaultData();
-  }
-
   app.listen(PORT, () => {
     console.log(`\n\x1b[35m====================================================\x1b[0m`);
     console.log(`\x1b[36m  COUNTRY HOLIDAYS HOTELS & RESORTS - BACKEND API\x1b[0m`);
@@ -138,6 +155,11 @@ const startServer = async () => {
     console.log(`\x1b[33m  ✔ Base URL: http://localhost:${PORT}/api/v1\x1b[0m`);
     console.log(`\x1b[35m====================================================\x1b[0m\n`);
   });
+
+  const conn = await connectDB();
+  if (conn) {
+    await seedDefaultData();
+  }
 };
 
 startServer();

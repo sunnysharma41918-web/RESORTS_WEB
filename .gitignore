@@ -36,3 +36,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Local Runtime Data & Uploads
+server/src/data/db.json
+server/uploads/
