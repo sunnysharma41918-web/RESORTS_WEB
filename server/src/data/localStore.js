@@ -271,7 +271,6 @@ const DEFAULT_DATA = {
       address: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
       hours: '24/7 Global Luxury Concierge',
     },
-    tickerOffers: [],
   },
 };
 
@@ -283,10 +282,12 @@ function readDB() {
     }
     const raw = fs.readFileSync(DB_FILE, 'utf8');
     const parsed = JSON.parse(raw);
+    const settings = { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) };
+    delete settings.tickerOffers;
     return {
       ...DEFAULT_DATA,
       ...parsed,
-      settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+      settings,
     };
   } catch {
     return JSON.parse(JSON.stringify(DEFAULT_DATA));

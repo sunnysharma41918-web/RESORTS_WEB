@@ -14,15 +14,6 @@ const STATS = [
   { icon: Clock3, label: '24/7 Concierge', sub: 'Immediate Response' },
 ];
 
-const MARQUEE_ITEMS = [
-  'PAN-INDIA ESCAPES',
-  'HERITAGE PALACE STAYS',
-  'DESTINATION WEDDINGS',
-  'CORPORATE SUMMITS',
-  'ROYAL CELEBRATIONS',
-  'MOUNTAIN SANCTUARIES',
-];
-
 export default function FinalBookingCTA() {
   const whatsappUrl = getWhatsAppBookingUrl('Hello Country Holidays Hotels & Resorts, I would like to plan our holiday stay.');
 
@@ -33,13 +24,6 @@ export default function FinalBookingCTA() {
       <IndianArtBackground variant="full" opacity="opacity-[0.045] dark:opacity-[0.065]" />
 
       <style>{`
-        @keyframes marqueeScroll {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-        .marquee-track {
-          animation: marqueeScroll 28s linear infinite;
-        }
         @keyframes floatSlow {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-8px); }
@@ -48,7 +32,6 @@ export default function FinalBookingCTA() {
           animation: floatSlow 5s ease-in-out infinite;
         }
         @media (prefers-reduced-motion: reduce) {
-          .marquee-track { animation: none; }
           .float-slow { animation: none; }
         }
       `}</style>
@@ -192,21 +175,6 @@ export default function FinalBookingCTA() {
               </span>
             </a>
           </ScrollReveal>
-        </div>
-      </div>
-
-      {/* Marquee Ticker */}
-      <div className="relative border-y border-[#B38738]/20 dark:border-[#B38738]/30 bg-[#FAF6ED] dark:bg-[#0D0A07] py-3.5 overflow-hidden">
-        <div className="flex whitespace-nowrap marquee-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span
-              key={`${item}-${i}`}
-              className="flex items-center gap-6 text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#B38738] dark:text-[#E8C97E] px-6"
-            >
-              {item}
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B38738] dark:bg-[#E8C97E] inline-block" />
-            </span>
-          ))}
         </div>
       </div>
 

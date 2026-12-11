@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
-  Flame,
   Crown,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -117,14 +116,6 @@ export default function Dashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/admin/ticker"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-xs border border-gray-200 rounded-full transition-all shadow-2xs"
-          >
-            <Flame className="w-4 h-4 text-[#134E39]" />
-            <span>Top Marquee</span>
-          </Link>
-
           <Link
             to="/admin/accommodations/new"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-xs border border-gray-200 rounded-full transition-all shadow-2xs"
@@ -358,10 +349,6 @@ export default function Dashboard() {
                 <span>Media Asset Vault</span>
                 <span className="font-semibold text-[#111827]">Synchronized</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-gray-50">
-                <span>Marquee Announcements</span>
-                <span className="font-semibold text-[#134E39]">Displaying</span>
-              </div>
             </div>
 
             <Link
@@ -412,19 +399,6 @@ export default function Dashboard() {
             <div>
               <p className="text-xs font-bold text-[#111827]">Offers & Packages</p>
               <p className="text-[10px] text-gray-400">Promotions CMS</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/admin/ticker"
-            className="p-3.5 bg-[#F8FAF9] hover:bg-[#EBF5EE] border border-transparent hover:border-[#134E39]/30 rounded-xl transition-all flex items-center gap-3 group"
-          >
-            <div className="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-[#134E39] group-hover:bg-[#134E39] group-hover:text-white transition-colors shadow-2xs">
-              <Flame className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#111827]">Marquee Ticker</p>
-              <p className="text-[10px] text-gray-400">Header Alerts</p>
             </div>
           </Link>
 

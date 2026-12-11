@@ -5,7 +5,6 @@ import {
   BedDouble,
   Image as ImageIcon,
   Tag,
-  Flame,
   MessageSquare,
   Settings,
   BookOpen,
@@ -31,7 +30,6 @@ export default function AdminSidebar({ isOpen, onClose }) {
     { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, exact: true },
     { label: '02. Accommodations (Resorts & Hotels)', path: '/admin/accommodations', icon: BedDouble },
     { label: 'Offers & Packages', path: '/admin/offers', icon: Tag },
-    { label: 'Marquee Ticker', path: '/admin/ticker', icon: Flame },
     { label: 'Media Gallery', path: '/admin/gallery', icon: ImageIcon },
     { label: 'Guest Inquiries', path: '/admin/inquiries', icon: MessageSquare },
   ];

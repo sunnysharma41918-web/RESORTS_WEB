@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Eye,
   MapPin,
-  Flame,
   Building2,
   Compass,
   ArrowUpRight,
@@ -97,14 +96,6 @@ export default function AdminOffersList() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/admin/ticker"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 font-semibold text-xs rounded-full transition-all shadow-2xs shrink-0"
-          >
-            <Flame className="w-4 h-4 text-[#134E39]" />
-            <span>Top Marquee</span>
-          </Link>
-
           <Link
             to="/admin/offers/new"
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#134E39] hover:bg-[#0E3C2B] text-white font-semibold text-xs rounded-full transition-all shadow-xs shrink-0"
