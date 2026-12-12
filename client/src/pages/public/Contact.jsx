@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Phone,
   Mail,
-  MapPin,
   Clock,
   Check,
   Loader2,
@@ -217,10 +216,6 @@ export default function Contact() {
   };
 
   const phoneRaw = CONTACT_INFO.phoneRaw || '+919899108543';
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    CONTACT_INFO.address || ''
-  )}`;
-
   const barItems = [
     {
       icon: Phone,
@@ -376,7 +371,7 @@ export default function Contact() {
               </div>
 
               {/* Right: wizard card */}
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-12">
                 <div className="relative rounded-[26px] bg-[#f6ecd9] text-[#3b2a26] overflow-hidden">
                   {/* progress bar */}
                   <div className="h-1.5 bg-[#3b2a26]/10" aria-hidden="true">
@@ -743,36 +738,6 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Tilted address card */}
-              <div className="lg:col-span-5">
-                <div className="relative max-w-md mx-auto lg:mx-0 lg:ml-auto">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 translate-x-3 translate-y-3 rotate-[3deg] rounded-[24px] bg-[#f6c945]"
-                  />
-                  <div className="relative rotate-[-2deg] hover:rotate-0 transition-transform duration-500 rounded-[24px] bg-[#f6ecd9] text-[#3b2a26] p-6 sm:p-8 shadow-[0_18px_36px_rgba(0,0,0,0.3)]">
-                    <span className="w-11 h-11 rounded-full bg-[#f08a4b] flex items-center justify-center">
-                      <MapPin className="w-5 h-5" />
-                    </span>
-                    <p className="mt-4 text-[10px] uppercase tracking-[0.18em] font-semibold text-[#3b2a26]/60">
-                      Registered &amp; operational address
-                    </p>
-                    <p className="font-cormorant font-semibold text-2xl sm:text-3xl leading-tight mt-1">
-                      {CONTACT_INFO.legalEntityName}
-                    </p>
-                    <p className="mt-2 text-sm text-[#6b574d] leading-relaxed">{CONTACT_INFO.address}</p>
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-semibold border-b border-[#3b2a26]/50 pb-0.5 hover:opacity-60 transition-opacity"
-                    >
-                      Open in Maps
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </ScrollReveal>

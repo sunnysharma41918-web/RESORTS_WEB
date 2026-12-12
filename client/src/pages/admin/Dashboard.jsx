@@ -22,6 +22,7 @@ import { accommodationService } from '../../services/accommodationService';
 import { galleryService } from '../../services/galleryService';
 import { offerService } from '../../services/offerService';
 import { inquiryService } from '../../services/inquiryService';
+import { adminCustomerService } from '../../services/adminCustomerService';
 
 export default function Dashboard() {
   const [stats, setStats] = useState({
@@ -29,17 +30,19 @@ export default function Dashboard() {
     gallery: [],
     offers: [],
     inquiries: [],
+    customers: [],
     loading: true,
   });
 
   useEffect(() => {
     async function loadStats() {
       try {
-        const [accommodations, gallery, offers, inquiries] = await Promise.all([
+        const [accommodations, gallery, offers, inquiries, customers] = await Promise.all([
           accommodationService.getAllAccommodations(),
           galleryService.getGalleryItems(),
           offerService.getOffers(),
           inquiryService.getInquiries(),
+          adminCustomerService.getCustomers(),
         ]);
 
         setStats({
@@ -47,6 +50,7 @@ export default function Dashboard() {
           gallery: gallery || [],
           offers: offers || [],
           inquiries: inquiries || [],
+          customers: customers?.data || [],
           loading: false,
         });
       } catch (err) {
@@ -84,6 +88,15 @@ export default function Dashboard() {
       actionPath: '/admin/inquiries',
       isPrimary: false,
       note: 'Direct booking requests',
+    },
+    {
+      label: 'Registered Customer Accounts',
+      count: stats.customers.length,
+      path: '/admin/customers',
+      actionText: 'Manage Customers →',
+      actionPath: '/admin/customers',
+      isPrimary: false,
+      note: 'Email & Google accounts',
     },
     {
       label: 'Media Gallery Assets',
@@ -135,7 +148,7 @@ export default function Dashboard() {
       </div>
 
       {/* 2. Real KPI 4-Card Metric Grid (Full 100% Width) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 w-full">
         {kpis.map((kpi) => {
           if (kpi.isPrimary) {
             return (
@@ -201,7 +214,60 @@ export default function Dashboard() {
         })}
       </div>
 
-      {/* 3. Main Operational Sections: Recent Inquiries (Left) & Active Packages CMS (Right) */}
+      {/* 3. Recent Registered Customer Accounts */}
+      <div className="w-full bg-white p-5 sm:p-6 rounded-2xl border border-[#E5EAE7] shadow-xs">
+        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+          <div>
+            <h3 className="text-sm font-bold text-[#111827]">Recent Customer Accounts</h3>
+            <p className="text-[11px] text-gray-400">
+              Google and email registrations synchronized from the customer portal
+            </p>
+          </div>
+          <Link
+            to="/admin/customers"
+            className="text-xs font-semibold text-[#134E39] hover:underline flex items-center gap-1"
+          >
+            <span>Manage Customers</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pt-4">
+          {stats.customers.slice(0, 6).map((customer) => (
+            <Link
+              key={customer.id || customer._id}
+              to="/admin/customers"
+              className="p-4 bg-[#F8FAF9] hover:bg-[#EBF5EE] border border-transparent hover:border-[#134E39]/20 rounded-xl transition-all"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#111827] truncate">{customer.name}</p>
+                  <p className="mt-1 text-[11px] text-gray-500 truncate">{customer.email}</p>
+                  <p className="mt-1 text-[10px] text-gray-400">
+                    {customer.mobile || 'Mobile not provided'}
+                  </p>
+                </div>
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-[9px] font-bold uppercase text-[#134E39] border border-[#134E39]/15">
+                  {customer.authProvider || 'email'}
+                </span>
+              </div>
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-[10px] text-gray-500">
+                <span>Profile completion</span>
+                <span className="font-bold text-[#134E39]">
+                  {customer.profileCompletion || 0}%
+                </span>
+              </div>
+            </Link>
+          ))}
+          {stats.customers.length === 0 && (
+            <p className="col-span-full p-6 text-center text-xs text-gray-400 border border-dashed border-gray-200 rounded-xl">
+              No registered customer accounts yet.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* 4. Main Operational Sections: Recent Inquiries (Left) & Active Packages CMS (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 w-full items-start">
         
         {/* Left: Recent Guest Inquiries Stream (7 Cols) */}
@@ -365,7 +431,7 @@ export default function Dashboard() {
 
       </div>
 
-      {/* 4. Quick Estate Navigation Bar (Full 100% Width) */}
+      {/* 5. Quick Estate Navigation Bar (Full 100% Width) */}
       <div className="w-full bg-white p-5 sm:p-6 rounded-2xl border border-[#E5EAE7] shadow-xs">
         <div className="flex items-center justify-between pb-3 border-b border-gray-100">
           <div>

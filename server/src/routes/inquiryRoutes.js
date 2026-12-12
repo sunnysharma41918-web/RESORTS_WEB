@@ -8,8 +8,9 @@ const {
   deleteInquiry,
 } = require('../controllers/inquiryController');
 const { protect } = require('../middleware/authMiddleware');
+const { optionalProtectCustomer } = require('../middleware/customerAuthMiddleware');
 
-router.post('/', createInquiry);
+router.post('/', optionalProtectCustomer, createInquiry);
 router.get('/', protect, getInquiries);
 router.get('/:id', protect, getInquiryById);
 router.patch('/:id/status', protect, updateInquiryStatus);

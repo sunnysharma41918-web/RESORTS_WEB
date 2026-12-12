@@ -126,7 +126,7 @@ const seedDefaultData = async () => {
           specs: 'Elevation 1,850m • Morning Mist',
           aspect: 'aspect-[16/10]',
           gridSpan: 'lg:col-span-8',
-          url: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1600&q=90',
+          url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=90',
           featured: true,
         },
         {
@@ -135,7 +135,7 @@ const seedDefaultData = async () => {
           specs: 'Forest Pool Villa • Private Cedar Deck',
           aspect: 'aspect-[3/4]',
           gridSpan: 'lg:col-span-4',
-          url: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=90',
+          url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=90',
           featured: true,
         },
         {
@@ -144,7 +144,7 @@ const seedDefaultData = async () => {
           specs: 'Biodynamic Vintages • Natural Rock Vault',
           aspect: 'aspect-[4/5]',
           gridSpan: 'lg:col-span-4',
-          url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=90',
+          url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=90',
           featured: true,
         },
         {
@@ -153,7 +153,7 @@ const seedDefaultData = async () => {
           specs: 'Sound Therapy • 38°C Spring Water',
           aspect: 'aspect-[16/10]',
           gridSpan: 'lg:col-span-8',
-          url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1600&q=90',
+          url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1600&q=90',
           featured: true,
         },
       ]);

@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AppProvider } from '../context/AppContext';
 import { UIProvider } from '../context/UIContext';
 import { AuthProvider } from '../context/AuthContext';
+import { CustomerAuthProvider } from '../context/CustomerAuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 
@@ -13,9 +14,11 @@ export default function Providers({ children }) {
         <AppProvider>
           <UIProvider>
             <AuthProvider>
-              <BrowserRouter>
-                {children}
-              </BrowserRouter>
+              <CustomerAuthProvider>
+                <BrowserRouter>
+                  {children}
+                </BrowserRouter>
+              </CustomerAuthProvider>
             </AuthProvider>
           </UIProvider>
         </AppProvider>

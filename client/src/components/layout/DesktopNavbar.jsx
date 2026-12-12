@@ -14,6 +14,7 @@ export default function DesktopNavbar({ floatOverHero }) {
     { name: 'Banquet', path: '/banquet' },
     { name: 'Gallery', path: '/gallery' },
     { name: 'Contact', path: '/contact' },
+    { name: 'My Account', path: '/account' },
   ];
 
   return (

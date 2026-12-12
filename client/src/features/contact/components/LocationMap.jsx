@@ -1,7 +1,6 @@
 import React from 'react';
 import { Navigation, MapPin } from 'lucide-react';
 import Button from '../../../components/common/Button';
-import { CONTACT_INFO } from '../../../data/contact';
 
 export default function LocationMap() {
   return (
@@ -27,7 +26,7 @@ export default function LocationMap() {
         </div>
 
         <Button
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT_INFO.address)}`}
+          href="https://www.google.com/maps/search/?api=1&query=15.6333%2C73.7333"
           variant="outline"
           size="sm"
           icon={<Navigation className="w-3.5 h-3.5" />}

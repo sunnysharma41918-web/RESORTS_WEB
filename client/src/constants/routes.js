@@ -23,6 +23,9 @@ export const ROUTES = {
   CANCELLATION: '/cancellation-policy',
   REFUND: '/refund-policy',
   LOGIN: '/login',
+  ACCOUNT: '/account',
+  ACCOUNT_RESET: '/account/reset-password/:token',
+  ACCOUNT_DASHBOARD: '/account/dashboard',
   ADMIN_LOGIN: '/admin/login',
   ADMIN: '/admin',
 };

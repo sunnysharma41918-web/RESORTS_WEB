@@ -83,6 +83,7 @@ const quickLinks = [
   { label: 'Offers & Packages', to: '/offers' },
   { label: 'Celebrations & Weddings', to: '/celebrations' },
   { label: 'Concierge Desk', to: '/contact' },
+  { label: 'My Account', to: '/account' },
 ];
 
 // Link rows with vertical dividers, left and right of the traveler
@@ -329,16 +330,9 @@ export default function Footer() {
                 <div>
                   <dt className="text-xs opacity-65">Email</dt>
                   <dd>
-                    <a href={`mailto:${CONTACT_INFO.email}`} className="font-medium transition-colors hover:text-[#FF9F5A] break-all">
-                      {CONTACT_INFO.email}
+                    <a href="mailto:info@countryholidayshotels.com" className="font-medium transition-colors hover:text-[#FF9F5A] break-all">
+                      info@countryholidayshotels.com
                     </a>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs opacity-65">Registered and operational office</dt>
-                  <dd>
-                    <span className="font-medium block">{CONTACT_INFO.legalEntityName}</span>
-                    <span className="opacity-80 block mt-0.5">{CONTACT_INFO.address}</span>
                   </dd>
                 </div>
               </dl>

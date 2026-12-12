@@ -30,7 +30,7 @@ const CARD_TILTS = ['rotate-[-1.5deg]', 'rotate-[1.2deg]', 'rotate-[-0.8deg]', '
 const DEFAULT_GALLERY_ITEMS = [
   {
     id: 'gal-1',
-    url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=85',
+    url: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=85',
     guestName: 'Aarav & Meera Kapoor',
     location: 'Udaipur Heritage Palace',
     rating: 5,
@@ -39,7 +39,7 @@ const DEFAULT_GALLERY_ITEMS = [
   },
   {
     id: 'gal-2',
-    url: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1400&q=85',
+    url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1400&q=85',
     guestName: 'Rohan Malhotra Family',
     location: 'Solang Valley Retreat',
     rating: 5,
@@ -48,7 +48,7 @@ const DEFAULT_GALLERY_ITEMS = [
   },
   {
     id: 'gal-3',
-    url: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1400&q=85',
+    url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1400&q=85',
     guestName: 'Ananya & Vikram Nair',
     location: 'Goa Coastal Sanctuary',
     rating: 5,
@@ -57,7 +57,7 @@ const DEFAULT_GALLERY_ITEMS = [
   },
   {
     id: 'gal-4',
-    url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=85',
+    url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1400&q=85',
     guestName: 'Devika Sharma',
     location: 'Coorg Coffee Estates',
     rating: 5,

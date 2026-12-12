@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Phone, Mail, Clock, MessageSquare } from 'lucide-react';
+import { Phone, Mail, Clock, MessageSquare } from 'lucide-react';
 import { CONTACT_INFO } from '../../../data/contact';
 
 export default function ContactInformation() {
@@ -15,16 +15,6 @@ export default function ContactInformation() {
       </div>
 
       <div className="space-y-6 text-sm text-luxury-muted">
-        <div className="flex items-start space-x-4">
-          <MapPin className="w-5 h-5 text-luxury-accent shrink-0 mt-0.5" />
-          <div>
-            <h5 className="text-xs uppercase tracking-luxury text-luxury-light font-medium">
-              Physical Location
-            </h5>
-            <p className="mt-1 font-light leading-relaxed">{CONTACT_INFO.address}</p>
-          </div>
-        </div>
-
         <div className="flex items-start space-x-4">
           <Phone className="w-5 h-5 text-luxury-accent shrink-0 mt-0.5" />
           <div>

@@ -2,6 +2,11 @@ const mongoose = require('mongoose');
 
 const inquirySchema = new mongoose.Schema(
   {
+    customer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Customer',
+      index: true,
+    },
     guestName: {
       type: String,
       required: [true, 'Please provide the guest or host name'],
@@ -21,6 +26,11 @@ const inquirySchema = new mongoose.Schema(
       type: String,
       default: 'Celebration Booking',
       trim: true,
+    },
+    inquiryType: {
+      type: String,
+      trim: true,
+      default: 'Stay Inquiry',
     },
     budget: {
       type: String,
@@ -64,12 +74,32 @@ const inquirySchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['new', 'in-progress', 'resolved'],
-      default: 'new',
+      enum: [
+        'submitted',
+        'under-review',
+        'contacted',
+        'quotation-sent',
+        'confirmed',
+        'closed',
+        'new',
+        'in-progress',
+        'resolved',
+      ],
+      default: 'submitted',
     },
     notes: {
       type: String,
       default: '',
+    },
+    adminNotes: {
+      type: String,
+      default: '',
+      maxlength: 3000,
+    },
+    customerResponse: {
+      type: String,
+      default: '',
+      maxlength: 3000,
     },
     source: {
       type: String,
@@ -101,6 +131,8 @@ const inquirySchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+inquirySchema.index({ customer: 1, createdAt: -1 });
 
 // Virtual id for frontend compatibility
 inquirySchema.virtual('id').get(function () {

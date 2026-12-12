@@ -15,6 +15,7 @@ const mobileNavLinks = [
   { number: '04', name: 'Banquet', path: '/banquet' },
   { number: '05', name: 'Gallery', path: '/gallery' },
   { number: '06', name: 'Contact', path: '/contact' },
+  { number: '07', name: 'My Account', path: '/account' },
 ];
 
 export default function MobileMenu() {

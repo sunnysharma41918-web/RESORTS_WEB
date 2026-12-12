@@ -1,5 +1,6 @@
 const Inquiry = require('../models/Inquiry');
 const { readDB, writeDB, isMongoReady } = require('../data/localStore');
+const { createCustomerNotification } = require('../services/notificationService');
 
 // @desc    Create new inquiry (Guest Lead)
 // @route   POST /api/v1/inquiries
@@ -25,6 +26,7 @@ const createInquiry = async (req, res, next) => {
       preferredContact,
       message,
       notes,
+      inquiryType,
     } = req.body;
 
     const payload = {
@@ -40,7 +42,10 @@ const createInquiry = async (req, res, next) => {
       eventDate: eventDate || dates || '',
       preferredContact: preferredContact || 'WhatsApp Priority',
       message: message || notes || '',
-      status: 'new',
+      status: 'submitted',
+      inquiryType: inquiryType || 'Stay Inquiry',
+      customer: req.customer?._id || req.customer?.id || undefined,
+      source: req.customer ? 'website' : 'website',
     };
 
     if (!isMongoReady()) {
@@ -51,6 +56,7 @@ const createInquiry = async (req, res, next) => {
         _id: id,
         id,
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
       db.inquiries.unshift(newInquiry);
       writeDB(db);
@@ -136,7 +142,7 @@ const getInquiryById = async (req, res, next) => {
 // @access  Private/Admin
 const updateInquiryStatus = async (req, res, next) => {
   try {
-    const { status, notes } = req.body;
+    const { status, notes, adminNotes, customerResponse } = req.body;
 
     if (!isMongoReady()) {
       const db = readDB();
@@ -146,7 +152,23 @@ const updateInquiryStatus = async (req, res, next) => {
       }
       if (status) db.inquiries[idx].status = status;
       if (notes !== undefined) db.inquiries[idx].notes = notes;
+      if (adminNotes !== undefined) db.inquiries[idx].adminNotes = adminNotes;
+      if (customerResponse !== undefined) db.inquiries[idx].customerResponse = customerResponse;
+      db.inquiries[idx].updatedAt = new Date().toISOString();
       writeDB(db);
+      if (db.inquiries[idx].customer) {
+        await createCustomerNotification({
+          customer: db.inquiries[idx].customer,
+          type: 'inquiry',
+          title: 'Inquiry status updated',
+          message: `Your inquiry is now ${db.inquiries[idx].status}.`,
+          link: '/account/dashboard/inquiries',
+          metadata: {
+            inquiryId: db.inquiries[idx]._id || db.inquiries[idx].id,
+            status: db.inquiries[idx].status,
+          },
+        });
+      }
       return res.status(200).json({
         success: true,
         message: `Inquiry marked as ${db.inquiries[idx].status}`,
@@ -165,8 +187,21 @@ const updateInquiryStatus = async (req, res, next) => {
 
     if (status) inquiry.status = status;
     if (notes !== undefined) inquiry.notes = notes;
+    if (adminNotes !== undefined) inquiry.adminNotes = adminNotes;
+    if (customerResponse !== undefined) inquiry.customerResponse = customerResponse;
 
     await inquiry.save();
+
+    if (inquiry.customer) {
+      await createCustomerNotification({
+        customer: inquiry.customer,
+        type: 'inquiry',
+        title: 'Inquiry status updated',
+        message: `Your inquiry is now ${status || inquiry.status}.`,
+        link: `/account/dashboard/inquiries`,
+        metadata: { inquiryId: inquiry._id.toString(), status: inquiry.status },
+      });
+    }
 
     res.status(200).json({
       success: true,

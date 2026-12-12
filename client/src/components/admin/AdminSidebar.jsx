@@ -12,6 +12,7 @@ import {
   Sparkles,
   ShieldCheck,
   ExternalLink,
+  Users,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useAuth } from '../../context/AuthContext';
@@ -32,6 +33,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
     { label: 'Offers & Packages', path: '/admin/offers', icon: Tag },
     { label: 'Media Gallery', path: '/admin/gallery', icon: ImageIcon },
     { label: 'Guest Inquiries', path: '/admin/inquiries', icon: MessageSquare },
+    { label: 'Customer Accounts', path: '/admin/customers', icon: Users },
   ];
 
   const generalItems = [

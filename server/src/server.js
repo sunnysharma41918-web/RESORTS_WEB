@@ -5,6 +5,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const mongoose = require('mongoose');
+const cookieParser = require('cookie-parser');
+const mongoSanitize = require('express-mongo-sanitize');
 
 // Load environment variables
 dotenv.config({ path: path.join(__dirname, '../.env') });
@@ -22,6 +24,9 @@ const galleryRoutes = require('./routes/galleryRoutes');
 const settingRoutes = require('./routes/settingRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const knowledgeBaseRoutes = require('./routes/knowledgeBaseRoutes');
+const customerAuthRoutes = require('./routes/customerAuthRoutes');
+const customerRoutes = require('./routes/customerRoutes');
+const adminCustomerRoutes = require('./routes/adminCustomerRoutes');
 
 const app = express();
 
@@ -29,6 +34,8 @@ const app = express();
 app.use(helmet({
   crossOriginResourcePolicy: false,
 }));
+app.use(cookieParser());
+app.use(mongoSanitize());
 
 // Parse additional allowed origins from environment variables
 const envOrigins = [
@@ -56,19 +63,17 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, server-to-server)
       if (!origin) return callback(null, true);
 
-      // Check explicit domain whitelist or localhost or Vercel preview deploys
+      // Check explicit domain whitelist or local/Vercel preview origins
       const isAllowed =
         defaultAllowedOrigins.includes(origin) ||
         origin.startsWith('http://localhost') ||
         origin.startsWith('http://127.0.0.1') ||
-        origin.endsWith('.vercel.app') ||
-        origin.includes('countryholidaysresorts.com');
+        origin.endsWith('.vercel.app');
 
       if (isAllowed) {
         callback(null, true);
       } else {
-        // Allow origin to prevent unwanted blocking while maintaining credentials support
-        callback(null, true);
+        callback(new Error('Origin is not allowed by CORS policy'));
       }
     },
     credentials: true,
@@ -139,6 +144,15 @@ app.use('/api/chat', chatRoutes);
 
 app.use('/api/v1/knowledge-base', requireDB, knowledgeBaseRoutes);
 app.use('/api/knowledge-base', requireDB, knowledgeBaseRoutes);
+
+app.use('/api/v1/customer/auth', customerAuthRoutes);
+app.use('/api/customer/auth', customerAuthRoutes);
+
+app.use('/api/v1/customer', customerRoutes);
+app.use('/api/customer', customerRoutes);
+
+app.use('/api/v1/admin', adminCustomerRoutes);
+app.use('/api/admin', adminCustomerRoutes);
 
 // Error Handling Middleware
 app.use(notFound);
