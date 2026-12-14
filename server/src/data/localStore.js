@@ -270,8 +270,8 @@ const DEFAULT_DATA = {
       whatsapp: '+919899108543',
       whatsappMessage:
         'Hello Country Holidays Concierge, I would like to enquire about your luxury stays.',
-      email: 'dharmendra@countryholidaysresorts.com',
-      enquiriesEmail: 'dharmendra@countryholidaysresorts.com',
+      email: 'info@countryholidaysresorts.com',
+      enquiriesEmail: 'info@countryholidaysresorts.com',
       registeredAddress: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
       operationalAddress: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
       address: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',

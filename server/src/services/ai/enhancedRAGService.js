@@ -23,7 +23,7 @@ async function retrieveStructuredWebsiteData() {
       legalEntityName: setting?.legalEntityName || 'COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED',
       phone: setting?.phone || '+91 98991 08543',
       whatsapp: setting?.whatsapp || '+919899108543',
-      email: setting?.email || 'dharmendra@countryholidaysresorts.com',
+      email: setting?.email || 'info@countryholidaysresorts.com',
       address: setting?.address || 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
       hours: setting?.hours || '24/7 Global Luxury Concierge',
     };
@@ -42,7 +42,7 @@ async function retrieveStructuredWebsiteData() {
         legalEntityName: 'COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED',
         phone: '+91 98991 08543',
         whatsapp: '+919899108543',
-        email: 'dharmendra@countryholidaysresorts.com',
+        email: 'info@countryholidaysresorts.com',
         address: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
         hours: '24/7 Global Luxury Concierge',
       },

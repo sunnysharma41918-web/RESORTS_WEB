@@ -18,8 +18,8 @@ export default function AdminSettings() {
     phoneRaw: '+919899108543',
     whatsapp: '+919899108543',
     whatsappMessage: 'Hello Country Holidays Concierge, I would like to enquire about your luxury stays.',
-    email: 'dharmendra@countryholidaysresorts.com',
-    enquiriesEmail: 'dharmendra@countryholidaysresorts.com',
+    email: 'info@countryholidaysresorts.com',
+    enquiriesEmail: 'info@countryholidaysresorts.com',
     address: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
     hours: '24/7 Global Luxury Concierge',
   });

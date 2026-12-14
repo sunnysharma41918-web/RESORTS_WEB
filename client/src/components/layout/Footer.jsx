@@ -331,7 +331,7 @@ export default function Footer() {
                   <dt className="text-xs opacity-65">Email</dt>
                   <dd>
                     <a href="mailto:info@countryholidayshotels.com" className="font-medium transition-colors hover:text-[#FF9F5A] break-all">
-                      info@countryholidayshotels.com
+                      info@countryholidaysresorts.com
                     </a>
                   </dd>
                 </div>

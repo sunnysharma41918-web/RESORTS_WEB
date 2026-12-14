@@ -211,8 +211,8 @@ export const conciergeService = {
     return {
       success: true,
       conversationId: conversationId || `local_${Date.now()}`,
-      message: "I couldn't find confirmed information on that right now. Please connect directly with our 24/7 VIP concierge desk at +91 98991 08543 or email dharmendra@countryholidaysresorts.com.",
-      reply: "I couldn't find confirmed information on that right now. Please connect directly with our 24/7 VIP concierge desk at +91 98991 08543 or email dharmendra@countryholidaysresorts.com.",
+      message: "I couldn't find confirmed information on that right now. Please connect directly with our 24/7 VIP concierge desk at +91 98991 08543 or email info@countryholidaysresorts.com.",
+      reply: "I couldn't find confirmed information on that right now. Please connect directly with our 24/7 VIP concierge desk at +91 98991 08543 or email info@countryholidaysresorts.com.",
       intent: 'UNKNOWN',
       source: 'local-fallback',
     };

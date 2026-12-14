@@ -52,11 +52,11 @@ const settingSchema = new mongoose.Schema(
       },
       email: {
         type: String,
-        default: 'dharmendra@countryholidaysresorts.com',
+        default: 'info@countryholidaysresorts.com',
       },
       enquiriesEmail: {
         type: String,
-        default: 'dharmendra@countryholidaysresorts.com',
+        default: 'info@countryholidaysresorts.com',
       },
       registeredAddress: {
         type: String,

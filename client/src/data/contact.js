@@ -6,7 +6,7 @@ export const CONTACT_INFO = {
   phoneRaw: '+919899108543',
   whatsapp: '+919899108543',
   whatsappMessage: 'Hello Country Holidays Hotels & Resorts, I would like to book our stay.',
-  email: 'dharmendra@countryholidaysresorts.com',
+  email: 'info@countryholidaysresorts.com',
   registeredAddress: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
   operationalAddress: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',
   address: 'F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019',

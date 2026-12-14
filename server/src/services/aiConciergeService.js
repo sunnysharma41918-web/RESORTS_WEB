@@ -271,12 +271,12 @@ function handleDeterministicConcierge(userMessage, conversationHistory, websiteC
     query.includes('बुक')
   ) {
     if (langMode === 'hi_devanagari') {
-      return `**${resortName}** में बुकिंग करने के लिए, आप हमारे **Accommodations** पेज पर जाकर विला चुन सकते हैं या हमारी 24/7 कॉन्सिएर्ज टीम से सीधे WhatsApp (**+91 98991 08543**) या ईमेल (**dharmendra@countryholidaysresorts.com**) पर संपर्क कर सकते हैं।`;
+      return `**${resortName}** में बुकिंग करने के लिए, आप हमारे **Accommodations** पेज पर जाकर विला चुन सकते हैं या हमारी 24/7 कॉन्सिएर्ज टीम से सीधे WhatsApp (**+91 98991 08543**) या ईमेल (**info@countryholidaysresorts.com**) पर संपर्क कर सकते हैं।`;
     }
     if (langMode === 'hi_roman') {
       return `Stay book karne ke liye aap hamare **Accommodations** page par ja sakte hain ya direct 24/7 WhatsApp (**+91 98991 08543**) par message kar sakte hain bhai. Upar diye gaye **Inquiry** button se bhi direct request bhej sakte ho.`;
     }
-    return `To book your stay at **${resortName}**, please visit our **Accommodations** page or connect directly with our 24/7 Concierge team via WhatsApp at **+91 98991 08543** or email at **dharmendra@countryholidaysresorts.com**.`;
+    return `To book your stay at **${resortName}**, please visit our **Accommodations** page or connect directly with our 24/7 Concierge team via WhatsApp at **+91 98991 08543** or email at **info@countryholidaysresorts.com**.`;
   }
 
   // 3. Room comparison & Recommendations (Rule 9 & 10)
@@ -539,12 +539,12 @@ function handleDeterministicConcierge(userMessage, conversationHistory, websiteC
     query.includes('संपर्क')
   ) {
     if (langMode === 'hi_devanagari') {
-      return `**${resortName} संपर्क व स्थान विवरण**:\n\n• **कंपनी**: COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED\n• **फ़ोन**: +91 98991 08543\n• **WhatsApp**: +91 98991 08543\n• **ईमेल**: dharmendra@countryholidaysresorts.com\n• **पंजीकृत व परिचालन पता**: F-10, Second Floor Kalkaji, Near Union Bank, Delhi, PIN: 110019\n• **हेल्पडेस्क सेवा**: 24/7 उपलब्ध।`;
+      return `**${resortName} संपर्क व स्थान विवरण**:\n\n• **कंपनी**: COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED\n• **फ़ोन**: +91 98991 08543\n• **WhatsApp**: +91 98991 08543\n• **ईमेल**: info@countryholidaysresorts.com\n• **पंजीकृत व परिचालन पता**: F-10, Second Floor Kalkaji, Near Union Bank, Delhi, PIN: 110019\n• **हेल्पडेस्क सेवा**: 24/7 उपलब्ध।`;
     }
     if (langMode === 'hi_roman') {
-      return `**${resortName} Contact Details**:\n\n• **Company**: COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED\n• **Phone / WhatsApp**: +91 98991 08543\n• **Email**: dharmendra@countryholidaysresorts.com\n• **Registered & Operational Address**: F-10, Second Floor Kalkaji, Near Union Bank, Delhi, PIN: 110019\n• **Executive Desk**: 24/7 Available.`;
+      return `**${resortName} Contact Details**:\n\n• **Company**: COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED\n• **Phone / WhatsApp**: +91 98991 08543\n• **Email**: info@countryholidaysresorts.com\n• **Registered & Operational Address**: F-10, Second Floor Kalkaji, Near Union Bank, Delhi, PIN: 110019\n• **Executive Desk**: 24/7 Available.`;
     }
-    return `**Contact & Location Details**:\n\n• **Merchant Legal Entity**: COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED\n• **Phone**: +91 98991 08543\n• **WhatsApp**: +91 98991 08543\n• **Email**: dharmendra@countryholidaysresorts.com\n• **Registered & Operational Address**: F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019\n• **Executive Desk**: 24/7 Global Luxury Support.`;
+    return `**Contact & Location Details**:\n\n• **Merchant Legal Entity**: COUNTRY HOLIDAYS HOTELS & RESORTS PRIVATE LIMITED\n• **Phone**: +91 98991 08543\n• **WhatsApp**: +91 98991 08543\n• **Email**: info@countryholidaysresorts.com\n• **Registered & Operational Address**: F-10, SECOND FLOOR KALKAJI, NEAR UNION BANK, Delhi, Delhi, PIN: 110019\n• **Executive Desk**: 24/7 Global Luxury Support.`;
   }
 
   // 11. Conversational Local Hindi Greetings & Slang ("Aur Bhai", "Kya Scene Hai", "Ram Ram", "Kay Haal Hai", etc.)
